@@ -1,0 +1,43 @@
+<!-- ... existing code ... -->
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>إعدادات الربط السحابي</span>
+                </button>
+                <button onclick="downloadSystemHtmlFile()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span>تحميل ملف index.html للرفع</span>
+                </button>
+            </div>
+        </aside>
+<!-- ... existing code ... -->
+        function downloadBackupJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", `AZ_PHARM_Backup_${getTodayIso()}.json`);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('تم تحميل النسخة الاحتياطية بنجاح');
+        }
+
+        function downloadSystemHtmlFile() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('تم تنزيل ملف index.html الجاهز للرفع على Vercel');
+        }
+<!-- ... existing code ... -->
+            resetSystemToDefaults,
+            downloadBackupJSON,
+            downloadSystemHtmlFile,
+            restoreBackupJSON,
+            exportAllCSV
+        });
+<!-- ... existing code ... -->
