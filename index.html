@@ -139,10 +139,13 @@
                 </div>
                 <button onclick="closeCloudConfigModal()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-                للمزامنة التلقائية بين الكمبيوتر والموبايل بعد الرفع على <b>GitHub / Vercel</b>، الصق كائن إعدادات <code>firebaseConfig</code> بصيغة JSON هنا:
-            </p>
-            <textarea id="firebase-config-input" rows="7" dir="ltr" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:ring-2 focus:ring-sky-600 outline-none mb-4"></textarea>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 mb-3 text-xs text-slate-700 space-y-1">
+                <div class="font-extrabold text-sky-900">كيف تحصل على الكود في دقيقتين (مجاناً):</div>
+                <div>1. افتح <a href="https://console.firebase.google.com" target="_blank" class="text-sky-700 underline font-bold">console.firebase.google.com</a> وأنشئ مشروعاً جديداً.</div>
+                <div>2. من القائمة الجانبية: فعّل <b>Authentication &gt; Anonymous</b>، ثم فعّل <b>Firestore Database</b>.</div>
+                <div>3. من إعدادات المشروع <b>Project Settings</b> اختر أيقونة الويب <b>&lt;/&gt;</b> وانسخ كود <code>firebaseConfig</code> والصقه هنا مباشرة:</div>
+            </div>
+            <textarea id="firebase-config-input" rows="7" dir="ltr" placeholder='الصق الكود المنسوخ من Firebase هنا مباشرة...' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:ring-2 focus:ring-sky-600 outline-none mb-4"></textarea>
             <div class="flex justify-between items-center gap-2">
                 <button onclick="resetCloudConfig()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">مسح الإعدادات</button>
                 <div class="flex gap-2">
@@ -1328,6 +1331,15 @@
 
         const STORAGE_KEY = 'az_pharm_erp_production_v1';
         const CUSTOM_FB_KEY = 'az_pharm_custom_firebase_cfg';
+        const DEFAULT_EMBEDDED_FB_CONFIG = {
+            apiKey: "AIzaSyD3Yp8ezeeYabM3edBRzkKCYzmTyQR-C8Q",
+            authDomain: "az-pharm.firebaseapp.com",
+            projectId: "az-pharm",
+            storageBucket: "az-pharm.firebasestorage.app",
+            messagingSenderId: "950375827547",
+            appId: "1:950375827547:web:43101440ee088e6802577e",
+            measurementId: "G-TL11F3TWCG"
+        };
 
         function getTodayIso() {
             const d = new Date();
@@ -1436,6 +1448,9 @@
                     try { fbConfig = JSON.parse(customSaved); } catch (e) {}
                 }
             }
+            if (!fbConfig) {
+                fbConfig = DEFAULT_EMBEDDED_FB_CONFIG;
+            }
 
             if (!fbConfig || !fbConfig.apiKey) {
                 setSyncBadge('local', 'حفظ محلي (اضغط للربط السحابي)');
@@ -1484,11 +1499,13 @@
                     setSyncBadge('connected', 'متصل ومُزامَن سحابياً');
                 }, (error) => {
                     console.error('Firestore listener error:', error);
-                    setSyncBadge('local', 'تعذر الربط السحابي - تحقق من الإعدادات');
+                    isCloudEnabled = false;
+                    setSyncBadge('local', 'محفوظ محلياً (تأكد من تفعيل Firestore Test Mode)');
                 });
             } catch (err) {
                 console.error('Firebase init error:', err);
-                setSyncBadge('local', 'إعدادات الربط غير صحيحة');
+                isCloudEnabled = false;
+                setSyncBadge('local', 'محفوظ محلياً (تأكد من تفعيل Anonymous Auth)');
             }
         }
 
@@ -1513,17 +1530,30 @@
                 return;
             }
             try {
-                const parsed = JSON.parse(raw);
-                if (!parsed.apiKey || !parsed.projectId) {
+                let parsed = null;
+                try {
+                    parsed = JSON.parse(raw);
+                } catch (_) {
+                    const match = raw.match(/\{[\s\S]*\}/);
+                    if (!match) throw new Error('No object found');
+                    const normalized = match[0]
+                        .replace(/\/\/.*$/gm, '')
+                        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                        .replace(/'/g, '"')
+                        .replace(/,\s*}/g, '}');
+                    parsed = JSON.parse(normalized);
+                }
+
+                if (!parsed || !parsed.apiKey || !parsed.projectId) {
                     showToast('الكود غير مكتمل: تأكد من وجود apiKey و projectId', 'error');
                     return;
                 }
                 localStorage.setItem(CUSTOM_FB_KEY, JSON.stringify(parsed));
                 closeCloudConfigModal();
-                showToast('تم حفظ الإعدادات، جاري إعادة الاتصال...');
+                showToast('تم حفظ الإعدادات، جاري الاتصال بالسحابة...');
                 setTimeout(() => location.reload(), 800);
             } catch (e) {
-                showToast('صيغة JSON غير صحيحة، تأكد من نسخ الأقواس كاملة', 'error');
+                showToast('تعذر قراءة الكود، تأكد من نسخ كود firebaseConfig بالكامل', 'error');
             }
         }
 
@@ -2780,6 +2810,11 @@
             const clone = document.documentElement.cloneNode(true);
             const toastCont = clone.querySelector('#toast-container');
             if (toastCont) toastCont.innerHTML = '';
+            const badge = clone.querySelector('#cloud-sync-badge');
+            if (badge) {
+                badge.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>جاري الاتصال بالسحابة...</span>';
+            }
             return '<!DOCTYPE html>\n' + clone.outerHTML;
         }
 
