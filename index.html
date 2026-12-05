@@ -241,13 +241,17 @@
                         <i class="fa-solid fa-users-gear w-5 text-center"></i>
                         <span>العملاء والذمم (A/R)</span>
                     </button>
-                    <button onclick="switchTab('customer-expenses')" id="nav-customer-expenses" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                    <button onclick="switchTab('general-expenses')" id="nav-general-expenses" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-receipt w-5 text-center"></i>
+                        <span>مصروفات عامة</span>
+                    </button>
+                    <button onclick="switchTab('withdrawals')" id="nav-withdrawals" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-hand-holding-dollar w-5 text-center"></i>
-                        <span>مصاريف العملاء والتوصيل</span>
+                        <span>المسحوبات (موظفين / إدارة)</span>
                     </button>
                     <button onclick="switchTab('employees-hr')" id="nav-employees-hr" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-id-card-clip w-5 text-center"></i>
-                        <span>الموظفين والرواتب</span>
+                        <span>بيانات الموظفين والرواتب</span>
                     </button>
                     <button onclick="switchTab('attendance')" id="nav-attendance" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-user-clock w-5 text-center"></i>
@@ -835,12 +839,43 @@
                                     <th class="p-3">إجمالي التوريدات</th>
                                     <th class="p-3">المسدد</th>
                                     <th class="p-3">الرصيد المتبقي له</th>
-                                    <th class="p-3 rounded-tl-xl text-center">سند صرف</th>
+                                    <th class="p-3 rounded-tl-xl text-center">تسديد دفعة (جزئي / كلي)</th>
                                 </tr>
                             </thead>
                             <tbody id="suppliers-tbody" class="divide-y divide-slate-200 text-xs font-bold"></tbody>
                         </table>
                     </div>
+                </div>
+
+                <!-- Partial / Full Supplier Payment Box -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <h3 class="font-extrabold text-base text-[#0d233a] mb-3">
+                        <i class="fa-solid fa-money-bill-transfer text-emerald-600 ml-1"></i> تسجيل سند صرف / تسديد دفعة لمورد
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اختر المورد</label>
+                            <select id="sup-pay-select" onchange="updateSupplierPayRemainingHint()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ المدفوع (ج.م)</label>
+                            <input type="number" id="sup-pay-amount" step="0.01" placeholder="مثال: 5000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+                            <input type="date" id="sup-pay-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات / رقم الإيصال</label>
+                            <input type="text" id="sup-pay-notes" placeholder="دفعة تحت الحساب..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        </div>
+                        <div class="flex flex-col justify-end">
+                            <button type="button" onclick="submitSupplierPayment()" class="w-full py-2.5 rounded-xl bg-[#0d233a] hover:bg-[#177894] text-white text-xs font-extrabold transition shadow">
+                                اعتماد السداد
+                            </button>
+                        </div>
+                    </div>
+                    <p id="sup-pay-hint" class="text-xs font-bold text-amber-800 mt-2"></p>
                 </div>
             </section>
 
@@ -888,113 +923,42 @@
                                 <thead class="sticky top-0 z-10">
                                     <tr class="bg-[#0d233a] text-white text-xs">
                                         <th class="p-3 rounded-tr-xl">الكود</th>
-                                        <th class="p-3">اسم المنتج</th>
-                                        <th class="p-3">التكلفة</th>
-                                        <th class="p-3">سعر البيع</th>
-                                        <th class="p-3">هامش الوحدة</th>
-                                        <th class="p-3">الرصيد</th>
-                                        <th class="p-3 rounded-tl-xl">قيمة المخزون</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="inventory-tbody" class="divide-y divide-slate-200 text-xs font-bold"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TAB 5: CUSTOMERS & ACCOUNTS RECEIVABLE -->
-            <section id="tab-customers-ar" class="hidden p-4 lg:p-6 space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
-                        <h3 class="font-extrabold text-base text-[#0d233a] mb-4">إضافة عميل / معمل جديد</h3>
-                        <div class="space-y-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل / المعمل</label>
-                                <input type="text" id="cust-name" placeholder="مثال: معامل البرج / د. كمال" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف</label>
-                                    <input type="text" id="cust-phone" placeholder="010..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">الحد الائتماني</label>
-                                    <input type="number" id="cust-limit" value="100000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
-                                </div>
-                            </div>
-                            <button type="button" onclick="addCustomer()" class="w-full py-2.5 rounded-xl bg-[#177894] hover:bg-[#0d233a] text-white text-xs font-extrabold transition">
-                                + إضافة العميل
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                        <h3 class="font-bold text-base text-[#0d233a] mb-4">أرصدة العملاء والذمم المدينة (A/R)</h3>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-right border-collapse">
-                                <thead>
-                                    <tr class="bg-[#0d233a] text-white text-xs">
-                                        <th class="p-3 rounded-tr-xl">العميل</th>
-                                        <th class="p-3">الهاتف</th>
-                                        <th class="p-3">المبيعات + المصاريف المحملة</th>
-                                        <th class="p-3">المسدد</th>
-                                        <th class="p-3">الرصيد المستحق</th>
-                                        <th class="p-3 rounded-tl-xl text-center">سند قبض</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="customers-tbody" class="divide-y divide-slate-200 text-xs font-bold"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TAB 6: CUSTOMER EXPENSES -->
-            <section id="tab-customer-expenses" class="hidden p-4 lg:p-6 space-y-6">
+            <!-- TAB 6: GENERAL EXPENSES -->
+            <section id="tab-general-expenses" class="hidden p-4 lg:p-6 space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
                         <h3 class="font-extrabold text-base text-[#0d233a] mb-4">
-                            <i class="fa-solid fa-hand-holding-dollar text-amber-600 ml-1"></i> تسجيل مصروف خاص بعميل
+                            <i class="fa-solid fa-receipt text-amber-600 ml-1"></i> تسجيل مصروف عام
                         </h3>
                         <div class="space-y-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">اختر العميل</label>
-                                <select id="cexp-customer" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">بند / نوع المصروف العام *</label>
+                                <select id="gexp-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                                    <option value="شحن وتوصيل ونقل">شحن وتوصيل ونقل</option>
+                                    <option value="إكراميات وانتقالات">إكراميات وانتقالات</option>
+                                    <option value="تغليف ومستلزمات تعبئة">تغليف ومستلزمات تعبئة</option>
+                                    <option value="ضيافة وبوفيه">ضيافة وبوفيه</option>
+                                    <option value="عينات معملية">عينات معملية</option>
+                                    <option value="صيانة ومرافق">صيانة ومرافق</option>
+                                    <option value="مصروفات نثرية عامة">مصروفات نثرية عامة</option>
+                                </select>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
-                                    <input type="date" id="cexp-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
+                                    <input type="date" id="gexp-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">نوع المصروف</label>
-                                    <select id="cexp-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-                                        <option value="شحن وتوصيل طلبية">شحن وتوصيل طلبية</option>
-                                        <option value="عينات معملية مجانية">عينات معملية مجانية</option>
-                                        <option value="إكراميات واستلام">إكراميات واستلام</option>
-                                        <option value="ضيافة وزيارات بيعية">ضيافة وزيارات بيعية</option>
-                                        <option value="تغليف خاص">تغليف خاص</option>
-                                    </select>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ (ج.م) *</label>
+                                    <input type="number" id="gexp-amount" step="0.01" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ (ج.م)</label>
-                                <input type="number" id="cexp-amount" step="0.01" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">البيان / التفاصيل</label>
+                                <input type="text" id="gexp-notes" placeholder="اكتب تفاصيل المصروف..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">المعالجة المحاسبية</label>
-                                <select id="cexp-treatment" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-                                    <option value="company">تتحمله الشركة (مصروف بيعي يخصم من الخزينة)</option>
-                                    <option value="customer">يُحمّل على حساب العميل (يزيد مديونية العميل)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات / رقم البوليصة</label>
-                                <input type="text" id="cexp-notes" placeholder="تفاصيل إضافية..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                            </div>
-                            <button type="button" onclick="addCustomerExpense()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition shadow">
-                                تسجيل المصروف وترحيله
+                            <button type="button" onclick="addGeneralExpense()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition shadow">
+                                تسجيل المصروف وخصمه من الخزينة
                             </button>
                         </div>
                     </div>
@@ -1002,64 +966,134 @@
                     <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                         <div class="flex items-center justify-between mb-4">
                             <div>
-                                <h3 class="font-bold text-base text-[#0d233a]">سجل مصاريف العملاء والتوزيع</h3>
-                                <p class="text-xs text-slate-500">تحليل تكاليف خدمة كل عميل وتأثيرها على صافي الربحية</p>
+                                <h3 class="font-bold text-base text-[#0d233a]">سجل المصروفات العامة</h3>
+                                <p class="text-xs text-slate-500">تُخصم تلقائياً من الخزينة وتظهر في قائمة الدخل</p>
                             </div>
-                            <span id="total-cexp-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">الإجمالي: 0.00 ج.م</span>
+                            <span id="total-gexp-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">الإجمالي: 0.00 ج.م</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-right border-collapse">
                                 <thead>
                                     <tr class="bg-[#0d233a] text-white text-xs">
                                         <th class="p-3 rounded-tr-xl">التاريخ</th>
-                                        <th class="p-3">العميل</th>
                                         <th class="p-3">البند</th>
-                                        <th class="p-3">المعالجة المحاسبية</th>
-                                        <th class="p-3">ملاحظات</th>
-                                        <th class="p-3 rounded-tl-xl">المبلغ</th>
+                                        <th class="p-3">التفاصيل / الملاحظات</th>
+                                        <th class="p-3">المبلغ</th>
+                                        <th class="p-3 rounded-tl-xl text-center">حذف</th>
                                     </tr>
                                 </thead>
-                                <tbody id="customer-expenses-tbody" class="divide-y divide-slate-200 text-xs font-bold"></tbody>
+                                <tbody id="general-expenses-tbody" class="divide-y divide-slate-200 text-xs font-bold"></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- TAB 7: EMPLOYEES & PAYROLL -->
+            <!-- TAB 6B: WITHDRAWALS (EMPLOYEES & MANAGEMENT) -->
+            <section id="tab-withdrawals" class="hidden p-4 lg:p-6 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
+                        <h3 class="font-extrabold text-base text-[#0d233a] mb-4">
+                            <i class="fa-solid fa-hand-holding-dollar text-rose-600 ml-1"></i> تسجيل عملية سحب / صرف مبلغ
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">جهة السحب</label>
+                                <select id="wd-category" onchange="toggleWithdrawalEmployeeSelect()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                                    <option value="employee">مسحوبات / سلفة موظف</option>
+                                    <option value="management">مسحوبات إدارة / شركاء</option>
+                                </select>
+                            </div>
+                            <div id="wd-emp-wrapper">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">اختر الموظف</label>
+                                <select id="wd-employee" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
+                            </div>
+                            <div id="wd-person-wrapper" class="hidden">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">اسم المستلم</label>
+                                <input type="text" id="wd-person-name" placeholder="مثال: أ. صالح مبروك" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ المسحوب (ج.م) *</label>
+                                    <input type="number" id="wd-amount" step="0.01" placeholder="حدد المبلغ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+                                    <input type="date" id="wd-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">البيان / سبب الصرف</label>
+                                <input type="text" id="wd-notes" placeholder="سلفة من الراتب / مصروف شخصي..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                            </div>
+                            <button type="button" onclick="addWithdrawal()" class="w-full py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold transition shadow">
+                                اعتماد الصرف من الخزينة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-base text-[#0d233a]">سجل المسحوبات (الموظفين والإدارة)</h3>
+                                <p class="text-xs text-slate-500">يتم خصم مسحوبات الموظف تلقائياً من صافي راتبه في كشف الموظفين ويظهر الإجمالي في لوحة المحاسبة الإدارية</p>
+                            </div>
+                            <span id="total-wd-badge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-900 text-xs font-extrabold">إجمالي المسحوبات: 0.00 ج.م</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead>
+                                    <tr class="bg-[#0d233a] text-white text-xs">
+                                        <th class="p-3 rounded-tr-xl">التاريخ</th>
+                                        <th class="p-3">المستلم</th>
+                                        <th class="p-3">النوع</th>
+                                        <th class="p-3">البيان</th>
+                                        <th class="p-3">المبلغ المسحوب</th>
+                                        <th class="p-3 rounded-tl-xl text-center">حذف</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="withdrawals-tbody" class="divide-y divide-slate-200 text-xs font-bold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: EMPLOYEES & PAYROLL (DIRECTORY) -->
             <section id="tab-employees-hr" class="hidden p-4 lg:p-6 space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
                         <h3 class="font-extrabold text-base text-[#0d233a] mb-4">
-                            <i class="fa-solid fa-user-plus text-[#177894] ml-1"></i> إضافة موظف جديد
+                            <i class="fa-solid fa-user-plus text-[#177894] ml-1"></i> تعريف موظف جديد
                         </h3>
                         <div class="space-y-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">اسم الموظف</label>
-                                <input type="text" id="emp-name" placeholder="الاسم الرباعي..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">اسم الموظف *</label>
+                                <input type="text" id="emp-name" placeholder="الاسم الكامل..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-600 mb-1">المسمى الوظيفي</label>
-                                    <input type="text" id="emp-role" placeholder="مندوب مبيعات / أمين مخزن" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                    <input type="text" id="emp-role" placeholder="مندوب / أمين مخزن / محاسب" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">القسم</label>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">القسم الخاص به *</label>
                                     <select id="emp-dept" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
                                         <option value="الإدارة">الإدارة</option>
                                         <option value="المبيعات والتوريد">المبيعات والتوريد</option>
                                         <option value="المخازن والتجهيز">المخازن والتجهيز</option>
                                         <option value="الحسابات">الحسابات</option>
+                                        <option value="التوصيل والخدمات">التوصيل والخدمات</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">الراتب الأساسي (ج.م)</label>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">المرتب الأساسي (ج.م) *</label>
                                     <input type="number" id="emp-salary" step="100" placeholder="5000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">بدلات / عمولة ثابتة</label>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">بدلات ثابتة (إن وجد)</label>
                                     <input type="number" id="emp-allowance" value="0" step="50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-en font-bold">
                                 </div>
                             </div>
@@ -1072,24 +1106,25 @@
                     <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <div>
-                                <h3 class="font-bold text-base text-[#0d233a]">كشف الموظفين ومسيّر الرواتب الشهري</h3>
-                                <p class="text-xs text-slate-500">يتم احتساب خصومات الغياب والتأخير تلقائياً من سجل الحضور والانصراف</p>
+                                <h3 class="font-bold text-base text-[#0d233a]">القائمة التعريفية للموظفين والمرتبات</h3>
+                                <p class="text-xs text-slate-500">تُخصم المسحوبات المسجلة للموظف في قسم "المسحوبات" تلقائياً من صافي راتبه</p>
                             </div>
                             <button type="button" onclick="postMonthlyPayroll()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition">
-                                <i class="fa-solid fa-money-check-dollar ml-1"></i> صرف وترحيل الرواتب للخزينة
+                                <i class="fa-solid fa-money-check-dollar ml-1"></i> صرف وترحيل صافي الرواتب
                             </button>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-right border-collapse">
                                 <thead>
                                     <tr class="bg-[#0d233a] text-white text-xs">
-                                        <th class="p-3 rounded-tr-xl">الموظف</th>
-                                        <th class="p-3">الوظيفة / القسم</th>
-                                        <th class="p-3">الأساسي + البدلات</th>
-                                        <th class="p-3">غياب / تأخير</th>
-                                        <th class="p-3">سلف</th>
-                                        <th class="p-3">صافي المستحق</th>
-                                        <th class="p-3 rounded-tl-xl text-center">إجراء</th>
+                                        <th class="p-3 rounded-tr-xl">اسم الموظف</th>
+                                        <th class="p-3">المسمى الوظيفي</th>
+                                        <th class="p-3">القسم</th>
+                                        <th class="p-3">المرتب + البدلات</th>
+                                        <th class="p-3">خصم غياب/تأخير</th>
+                                        <th class="p-3">إجمالي المسحوبات</th>
+                                        <th class="p-3">صافي المرتب</th>
+                                        <th class="p-3 rounded-tl-xl text-center">حذف</th>
                                     </tr>
                                 </thead>
                                 <tbody id="employees-tbody" class="divide-y divide-slate-200 text-xs font-bold"></tbody>
@@ -1169,13 +1204,13 @@
 
             <!-- TAB 9: MANAGERIAL ACCOUNTING DASHBOARD -->
             <section id="tab-dashboard" class="hidden p-4 lg:p-6 space-y-6">
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold text-slate-500">صافي المبيعات</span>
                             <span class="w-8 h-8 rounded-xl bg-sky-100 text-[#177894] flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></span>
                         </div>
-                        <div class="font-en text-2xl font-black text-[#0d233a]" id="kpi-revenue">0.00 ج.م</div>
+                        <div class="font-en text-xl font-black text-[#0d233a]" id="kpi-revenue">0.00 ج.م</div>
                         <p class="text-[11px] text-emerald-600 font-bold mt-1" id="kpi-inv-count">0 فواتير معتمدة</p>
                     </div>
 
@@ -1184,8 +1219,8 @@
                             <span class="text-xs font-bold text-slate-500">هامش المساهمة (مجمل الربح)</span>
                             <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-chart-pie"></i></span>
                         </div>
-                        <div class="font-en text-2xl font-black text-emerald-700" id="kpi-gross-profit">0.00 ج.م</div>
-                        <p class="text-[11px] text-slate-500 font-bold mt-1" id="kpi-gross-margin">نسبة الهامش: 0%</p>
+                        <div class="font-en text-xl font-black text-emerald-700" id="kpi-gross-profit">0.00 ج.م</div>
+                        <p class="text-[11px] text-slate-500 font-bold mt-1" id="kpi-gross-margin">نسبة هامش المساهمة: 0%</p>
                     </div>
 
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -1193,8 +1228,17 @@
                             <span class="text-xs font-bold text-slate-500">الذمم المدينة (آجل + 30 يوم)</span>
                             <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-hand-holding-dollar"></i></span>
                         </div>
-                        <div class="font-en text-2xl font-black text-amber-700" id="kpi-ar">0.00 ج.م</div>
+                        <div class="font-en text-xl font-black text-amber-700" id="kpi-ar">0.00 ج.م</div>
                         <p class="text-[11px] text-slate-500 font-bold mt-1">مستحقات غير محصلة</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-500">إجمالي المسحوبات</span>
+                            <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center"><i class="fa-solid fa-money-bill-trend-up"></i></span>
+                        </div>
+                        <div class="font-en text-xl font-black text-rose-700" id="kpi-withdrawals">0.00 ج.م</div>
+                        <p class="text-[11px] text-slate-500 font-bold mt-1" id="kpi-withdrawals-sub">موظفين وإدارة</p>
                     </div>
 
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -1202,7 +1246,7 @@
                             <span class="text-xs font-bold text-slate-500">صافي الربح التشغيلي</span>
                             <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-trophy"></i></span>
                         </div>
-                        <div class="font-en text-2xl font-black text-indigo-900" id="kpi-net-profit">0.00 ج.م</div>
+                        <div class="font-en text-xl font-black text-indigo-900" id="kpi-net-profit">0.00 ج.م</div>
                         <p class="text-[11px] text-slate-500 font-bold mt-1" id="kpi-breakeven">نقطة التعادل: 0 ج.م</p>
                     </div>
                 </div>
@@ -1417,14 +1461,122 @@
                 nextInvoiceNo: 1,
                 products: JSON.parse(JSON.stringify(OFFICIAL_AZ_PHARM_PRODUCTS)),
                 customers: [],
-                customerExpenses: [],
+                generalExpenses: [],
+                withdrawals: [],
                 suppliers: [],
+                supplierPayments: [],
                 purchases: [],
                 employees: [],
                 attendance: [],
                 invoices: [],
                 expenses: []
             };
+        }
+// ... existing code ... -->
+        function switchTab(tabId) {
+            const sections = [
+                'invoice-builder', 'invoices-log', 'items-catalog', 'suppliers-purchases',
+                'inventory', 'customers-ar', 'general-expenses', 'withdrawals', 'employees-hr',
+                'attendance', 'dashboard', 'pnl'
+            ];
+            sections.forEach(s => {
+                const el = document.getElementById(`tab-${s}`);
+                const btn = document.getElementById(`nav-${s}`);
+                if (el) el.classList.add('hidden');
+                if (btn) {
+                    btn.classList.remove('bg-[#177894]', 'text-white', 'shadow');
+                    btn.classList.add('text-slate-300');
+                }
+            });
+            const activeSec = document.getElementById(`tab-${tabId}`);
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.add('bg-[#177894]', 'text-white', 'shadow');
+                activeBtn.classList.remove('text-slate-300');
+            }
+
+            const titles = {
+                'invoice-builder': ['إصدار فاتورة مبيعات', 'تصميم مطابق لهوية AZ PHARM مع خيارات الدفع (نقدي / آجل / آجل 30 يوم)'],
+                'invoices-log': ['سجل الفواتير والتحصيل', 'إدارة الفواتير الصادرة وتحصيل المبيعات الآجلة'],
+                'items-catalog': ['دليل الأصناف وقائمة الأسعار المعتمدة', 'إضافة الأصناف المعملية وتحديد أسعار الشراء والبيع لحساب المكسب'],
+                'suppliers-purchases': ['الموردين والمشتريات (الذمم الدائنة)', 'إدارة موردي مستلزمات المعامل والتوريدات والمدفوعات الجزئية والكلية'],
+                'inventory': ['المخزون والتكاليف المعيارية', 'متابعة أرصدة المستلزمات المعملية وتكلفتها المعيارية'],
+                'customers-ar': ['العملاء والذمم المدينة (A/R)', 'كشوف حسابات المعامل والمستشفيات وسندات القبض'],
+                'general-expenses': ['المصروفات العامة', 'تسجيل مصروفات الشحن والنقل والإكراميات والمصاريف النثرية'],
+                'withdrawals': ['المسحوبات (الموظفين والإدارة)', 'صرف مبالغ محددة للموظفين أو الإدارة وربطها بالخزينة والمحاسبة الإدارية'],
+                'employees-hr': ['بيانات الموظفين والرواتب', 'القائمة التعريفية بالاسم والقسم والمرتب الأساسي وصافي المستحق'],
+                'attendance': ['سجل الحضور والانصراف', 'تسجيل مواعيد الحضور والانصراف واحتساب ساعات العمل والتأخير'],
+                'dashboard': ['لوحة المحاسبة الإدارية', 'مؤشرات الأداء المالي والمسحوبات ونقطة التعادل وهامش المساهمة'],
+                'pnl': ['قائمة الدخل والمصروفات', 'تحليل الأرباح والخسائر وفق نظام التكلفة المتغيرة']
+            };
+            document.getElementById('page-title').textContent = titles[tabId][0];
+            document.getElementById('page-subtitle').textContent = titles[tabId][1];
+
+            refreshAllViews();
+        }
+
+        function refreshAllViews() {
+            populateSelectors();
+            renderItemsCatalogTable();
+            renderInvoicesLog();
+            renderSuppliersTable();
+            renderInventoryTable();
+            renderCustomersTable();
+            renderGeneralExpensesTable();
+            renderWithdrawalsTable();
+            renderEmployeesTable();
+            renderAttendanceTable();
+            renderPnL();
+            updateSidebarSummary();
+            updateDashboardMetrics();
+        }
+
+        function populateSelectors() {
+            const itemSel = document.getElementById('item-selector');
+            if (itemSel) {
+                const curVal = itemSel.value;
+                itemSel.innerHTML = '<option value="">-- اختر الصنف من دليل الأصناف --</option>' +
+                    appState.products.map(p => `<option value="${p.code}">${p.code} | ${p.name} — بيع: ${formatMoney(p.price)} ج.م (شراء: ${formatMoney(p.cost)})</option>`).join('');
+                itemSel.value = curVal;
+            }
+
+            const custList = document.getElementById('customers-datalist');
+            if (custList) {
+                custList.innerHTML = appState.customers.map(c => `<option value="${c.name}">`).join('');
+            }
+
+            const supOptions = appState.suppliers.length
+                ? appState.suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
+                : '<option value="">-- أضف مورداً أولاً --</option>';
+
+            const purSup = document.getElementById('pur-supplier');
+            if (purSup) purSup.innerHTML = supOptions;
+
+            const supPaySel = document.getElementById('sup-pay-select');
+            if (supPaySel) {
+                const prev = supPaySel.value;
+                supPaySel.innerHTML = supOptions;
+                if (prev) supPaySel.value = prev;
+                updateSupplierPayRemainingHint();
+            }
+
+            const purProd = document.getElementById('pur-product');
+            if (purProd) {
+                purProd.innerHTML = appState.products.length
+                    ? appState.products.map(p => `<option value="${p.code}">${p.code} - ${p.name}</option>`).join('')
+                    : '<option value="">-- أضف صنفاً أولاً --</option>';
+            }
+
+            const empOptions = appState.employees.length
+                ? appState.employees.map(e => `<option value="${e.id}">${e.name} (${e.dept})</option>`).join('')
+                : '<option value="">-- أضف موظفاً أولاً --</option>';
+
+            const attEmp = document.getElementById('att-employee');
+            if (attEmp) attEmp.innerHTML = empOptions;
+
+            const wdEmp = document.getElementById('wd-employee');
+            if (wdEmp) wdEmp.innerHTML = empOptions;
         }
 
         let appState = createCleanInitialState();
@@ -2396,12 +2548,74 @@
                         <td class="p-3 font-en text-emerald-700">${formatMoney(s.totalPaid)}</td>
                         <td class="p-3 font-en ${due > 0 ? 'text-rose-700 font-extrabold' : 'text-slate-400'}">${formatMoney(due)}</td>
                         <td class="p-3 text-center">
-                            ${due > 0 ? `<button onclick="paySupplierBalance('${s.id}')" class="px-3 py-1 rounded-lg bg-[#0d233a] hover:bg-[#177894] text-white text-[11px]">سداد للمورد</button>` : '<span class="text-[11px] text-emerald-600">خالص</span>'}
+                            ${due > 0 ? `<button onclick="prepareSupplierPartialPayment('${s.id}')" class="px-3 py-1 rounded-lg bg-[#0d233a] hover:bg-[#177894] text-white text-[11px]">تسديد دفعة</button>` : '<span class="text-[11px] text-emerald-600">خالص</span>'}
                         </td>
                     </tr>
                 `;
             }).join('');
             document.getElementById('total-ap-badge').textContent = `إجمالي مستحقات الموردين: ${formatMoney(totalAP)} ج.م`;
+        }
+
+        function prepareSupplierPartialPayment(supId) {
+            const sel = document.getElementById('sup-pay-select');
+            if (sel) {
+                sel.value = supId;
+                updateSupplierPayRemainingHint();
+                document.getElementById('sup-pay-amount').focus();
+            }
+        }
+
+        function updateSupplierPayRemainingHint() {
+            const supId = document.getElementById('sup-pay-select')?.value;
+            const hintEl = document.getElementById('sup-pay-hint');
+            if (!hintEl) return;
+            const sup = appState.suppliers.find(s => s.id === supId);
+            if (!sup) {
+                hintEl.textContent = '';
+                return;
+            }
+            const due = Math.max(0, sup.totalSupplied - sup.totalPaid);
+            hintEl.textContent = `الرصيد المستحق حالياً للمورد (${sup.name}): ${formatMoney(due)} ج.م — أدخل المبلغ المراد دفعه وسيُحسب الباقي تلقائياً.`;
+        }
+
+        function submitSupplierPayment() {
+            const supId = document.getElementById('sup-pay-select').value;
+            const amount = parseFloat(document.getElementById('sup-pay-amount').value) || 0;
+            const date = document.getElementById('sup-pay-date').value || getTodayIso();
+            const notes = document.getElementById('sup-pay-notes').value.trim();
+
+            const sup = appState.suppliers.find(s => s.id === supId);
+            if (!sup) {
+                showToast('يرجى اختيار المورد أولاً', 'error');
+                return;
+            }
+            if (amount <= 0) {
+                showToast('يرجى إدخال مبلغ سداد صحيح أكبر من صفر', 'error');
+                return;
+            }
+
+            const currentDue = Math.max(0, sup.totalSupplied - sup.totalPaid);
+            if (amount > currentDue && currentDue > 0) {
+                showToast(`المبلغ المدخل أكبر من المستحق للمورد (${formatMoney(currentDue)} ج.م)`, 'error');
+                return;
+            }
+
+            sup.totalPaid += amount;
+            appState.cashBalance -= amount;
+            const remainingAfter = Math.max(0, sup.totalSupplied - sup.totalPaid);
+
+            if (!appState.supplierPayments) appState.supplierPayments = [];
+            appState.supplierPayments.unshift({
+                id: 'SPAY-' + Date.now(),
+                date, supplierId: sup.id, supplierName: sup.name,
+                amount, remainingAfter, notes
+            });
+
+            document.getElementById('sup-pay-amount').value = '';
+            document.getElementById('sup-pay-notes').value = '';
+            saveState();
+            refreshAllViews();
+            showToast(`تم سداد ${formatMoney(amount)} ج.م للمورد (${sup.name}) — المتبقي له: ${formatMoney(remainingAfter)} ج.م`);
         }
 
         function paySupplierBalance(supId) {
@@ -2427,168 +2641,167 @@
             if (!code || !name || price <= 0) {
                 showToast('يرجى إدخال كود الصنف واسمه وسعر البيع', 'error');
                 return;
+        function addGeneralExpense() {
+            const type = document.getElementById('gexp-type').value;
+            const date = document.getElementById('gexp-date').value || getTodayIso();
+            const amount = parseFloat(document.getElementById('gexp-amount').value) || 0;
+            const notes = document.getElementById('gexp-notes').value.trim();
+
+            if (amount <= 0) {
+                showToast('يرجى إدخال مبلغ المصروف العام', 'error');
+                return;
             }
-            const existing = appState.products.find(p => p.code.toLowerCase() === code.toLowerCase());
-            if (existing) {
-                existing.name = name;
-                existing.cost = cost;
-                existing.price = price;
-                existing.stock = stock;
-            } else {
-                appState.products.push({ code, name, category: 'مستلزمات عامة', cost, price, stock, unit: 'قطعة' });
-            }
-            document.getElementById('inv-prod-code').value = '';
-            document.getElementById('inv-prod-name').value = '';
-            document.getElementById('inv-prod-cost').value = '';
-            document.getElementById('inv-prod-price').value = '';
-            document.getElementById('inv-prod-stock').value = '';
+
+            if (!appState.generalExpenses) appState.generalExpenses = [];
+            appState.generalExpenses.unshift({
+                id: 'GEXP-' + Date.now(),
+                date, type, amount, notes
+            });
+
+            appState.cashBalance -= amount;
+            document.getElementById('gexp-amount').value = '';
+            document.getElementById('gexp-notes').value = '';
             saveState();
             refreshAllViews();
-            showToast('تم حفظ بيانات الصنف وتحديث الأسعار');
+            showToast(`تم تسجيل مصروف عام (${type}) بقيمة ${formatMoney(amount)} ج.م`);
         }
 
-        function renderInventoryTable() {
-            const search = (document.getElementById('inventory-search')?.value || '').toLowerCase();
-            const tbody = document.getElementById('inventory-tbody');
-            const list = appState.products.filter(p => p.code.toLowerCase().includes(search) || p.name.toLowerCase().includes(search));
-
-            if (list.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">لا توجد أصناف مسجلة بالمخزن</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = list.map(p => {
-                const margin = p.price - p.cost;
-                const marginPct = p.price > 0 ? ((margin / p.price) * 100).toFixed(1) : '0.0';
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="p-3 font-en text-[#177894]">${p.code}</td>
-                        <td class="p-3">${p.name}</td>
-                        <td class="p-3 font-en text-slate-600">${formatMoney(p.cost)}</td>
-                        <td class="p-3 font-en">${formatMoney(p.price)}</td>
-                        <td class="p-3 font-en text-emerald-700">${formatMoney(margin)} (${marginPct}%)</td>
-                        <td class="p-3 font-en ${p.stock < 10 ? 'text-rose-600 font-extrabold' : ''}">${p.stock}</td>
-                        <td class="p-3 font-en">${formatMoney(p.stock * p.cost)}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function addCustomer() {
-            const name = document.getElementById('cust-name').value.trim();
-            const phone = document.getElementById('cust-phone').value.trim() || '-';
-            const limit = parseFloat(document.getElementById('cust-limit').value) || 100000;
-            if (!name) {
-                showToast('يرجى إدخال اسم العميل', 'error');
-                return;
-            }
-            appState.customers.push({ id: 'C-' + Date.now(), name, phone, creditLimit: limit, totalSales: 0, chargedExpenses: 0, totalPaid: 0 });
-            document.getElementById('cust-name').value = '';
-            document.getElementById('cust-phone').value = '';
-            saveState();
-            refreshAllViews();
-            showToast(`تمت إضافة العميل "${name}"`);
-        }
-
-        function renderCustomersTable() {
-            const tbody = document.getElementById('customers-tbody');
-            if (appState.customers.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا يوجد عملاء مسجلون حالياً</td></tr>';
-                return;
-            }
-            tbody.innerHTML = appState.customers.map(c => {
-                const totalDue = c.totalSales + (c.chargedExpenses || 0);
-                const bal = Math.max(0, totalDue - c.totalPaid);
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="p-3 font-extrabold text-[#0d233a]">${c.name}</td>
-                        <td class="p-3 font-en">${c.phone}</td>
-                        <td class="p-3 font-en">${formatMoney(totalDue)}</td>
-                        <td class="p-3 font-en text-emerald-700">${formatMoney(c.totalPaid)}</td>
-                        <td class="p-3 font-en ${bal > 0 ? 'text-amber-700 font-extrabold' : 'text-slate-400'}">${formatMoney(bal)}</td>
-                        <td class="p-3 text-center">
-                            ${bal > 0 ? `<button onclick="receiveCustomerPayment('${c.id}')" class="px-3 py-1 rounded-lg bg-[#177894] hover:bg-[#0d233a] text-white text-[11px]">سند قبض</button>` : '<span class="text-[11px] text-emerald-600">خالص</span>'}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function receiveCustomerPayment(custId) {
-            const cust = appState.customers.find(c => c.id === custId);
-            if (!cust) return;
-            const bal = (cust.totalSales + (cust.chargedExpenses || 0)) - cust.totalPaid;
-            showConfirm('تحصيل دفعة من عميل', `هل تؤكد استلام مبلغ (${formatMoney(bal)} ج.م) من العميل "${cust.name}" وإضافته للخزينة؟`, () => {
-                cust.totalPaid += bal;
-                appState.cashBalance += bal;
-                appState.invoices.forEach(inv => {
-                    if (inv.customer === cust.name && inv.paid < inv.net) {
-                        inv.paid = inv.net;
-                    }
-                });
+        function deleteGeneralExpense(id) {
+            const item = (appState.generalExpenses || []).find(x => x.id === id);
+            if (!item) return;
+            showConfirm('حذف مصروف عام', `هل تريد حذف مصروف "${item.type}" وإعادة مبلغ (${formatMoney(item.amount)} ج.م) للخزينة؟`, () => {
+                appState.cashBalance += item.amount;
+                appState.generalExpenses = appState.generalExpenses.filter(x => x.id !== id);
                 saveState();
                 refreshAllViews();
-                showToast(`تم تسجيل سند قبض بمبلغ ${formatMoney(bal)} ج.م`);
+                showToast('تم حذف المصروف العام وتحديث الخزينة');
             });
         }
 
-        function addCustomerExpense() {
-            const custId = document.getElementById('cexp-customer').value;
-            const date = document.getElementById('cexp-date').value || getTodayIso();
-            const type = document.getElementById('cexp-type').value;
-            const amount = parseFloat(document.getElementById('cexp-amount').value) || 0;
-            const treatment = document.getElementById('cexp-treatment').value;
-            const notes = document.getElementById('cexp-notes').value.trim();
+        function renderGeneralExpensesTable() {
+            const tbody = document.getElementById('general-expenses-tbody');
+            if (!tbody) return;
+            const list = appState.generalExpenses || [];
+            const total = list.reduce((s, x) => s + x.amount, 0);
+            document.getElementById('total-gexp-badge').textContent = `الإجمالي: ${formatMoney(total)} ج.م`;
 
-            const cust = appState.customers.find(c => c.id === custId);
-            if (!cust || amount <= 0) {
-                showToast('يرجى اختيار العميل وإدخال مبلغ المصروف', 'error');
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">لا توجد مصروفات عامة مسجلة</td></tr>';
                 return;
             }
 
-            appState.customerExpenses.unshift({
-                id: 'CEXP-' + Date.now(),
-                date, customerId: cust.id, customerName: cust.name,
-                type, amount, treatment, notes
-            });
-
-            if (treatment === 'customer') {
-                cust.chargedExpenses = (cust.chargedExpenses || 0) + amount;
-            } else {
-                appState.cashBalance -= amount;
-            }
-
-            document.getElementById('cexp-amount').value = '';
-            document.getElementById('cexp-notes').value = '';
-            saveState();
-            refreshAllViews();
-            showToast(`تم تسجيل مصروف (${type}) للعميل ${cust.name}`);
-        }
-
-        function renderCustomerExpensesTable() {
-            const tbody = document.getElementById('customer-expenses-tbody');
-            const total = appState.customerExpenses.reduce((s, x) => s + x.amount, 0);
-            document.getElementById('total-cexp-badge').textContent = `الإجمالي: ${formatMoney(total)} ج.م`;
-
-            if (appState.customerExpenses.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد مصاريف عملاء مسجلة</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = appState.customerExpenses.map(e => `
+            tbody.innerHTML = list.map(e => `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3 font-en">${e.date}</td>
-                    <td class="p-3 font-extrabold text-[#0d233a]">${e.customerName}</td>
-                    <td class="p-3">${e.type}</td>
-                    <td class="p-3">
-                        <span class="px-2 py-0.5 rounded-full text-[11px] ${e.treatment === 'customer' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">
-                            ${e.treatment === 'customer' ? 'محمّل على العميل' : 'مصروف بيعي على الشركة'}
-                        </span>
-                    </td>
+                    <td class="p-3 font-extrabold text-[#0d233a]">${e.type}</td>
                     <td class="p-3 text-slate-500">${e.notes || '-'}</td>
                     <td class="p-3 font-en text-rose-700">${formatMoney(e.amount)}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteGeneralExpense('${e.id}')" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
                 </tr>
             `).join('');
+        }
+
+        function toggleWithdrawalEmployeeSelect() {
+            const cat = document.getElementById('wd-category').value;
+            const empWrap = document.getElementById('wd-emp-wrapper');
+            const perWrap = document.getElementById('wd-person-wrapper');
+            if (cat === 'employee') {
+                empWrap.classList.remove('hidden');
+                perWrap.classList.add('hidden');
+            } else {
+                empWrap.classList.add('hidden');
+                perWrap.classList.remove('hidden');
+            }
+        }
+
+        function addWithdrawal() {
+            const category = document.getElementById('wd-category').value;
+            const amount = parseFloat(document.getElementById('wd-amount').value) || 0;
+            const date = document.getElementById('wd-date').value || getTodayIso();
+            const notes = document.getElementById('wd-notes').value.trim();
+
+            if (amount <= 0) {
+                showToast('يرجى تحديد المبلغ المسحوب أولاً', 'error');
+                return;
+            }
+
+            let recipientName = '';
+            let employeeId = null;
+
+            if (category === 'employee') {
+                employeeId = document.getElementById('wd-employee').value;
+                const emp = appState.employees.find(e => e.id === employeeId);
+                if (!emp) {
+                    showToast('يرجى اختيار الموظف من القائمة أو تعريفه أولاً', 'error');
+                    return;
+                }
+                recipientName = emp.name;
+            } else {
+                recipientName = document.getElementById('wd-person-name').value.trim() || 'الإدارة';
+            }
+
+            if (!appState.withdrawals) appState.withdrawals = [];
+            appState.withdrawals.unshift({
+                id: 'WD-' + Date.now(),
+                date, category, employeeId, recipientName, amount, notes
+            });
+
+            appState.cashBalance -= amount;
+            document.getElementById('wd-amount').value = '';
+            document.getElementById('wd-notes').value = '';
+            saveState();
+            refreshAllViews();
+            showToast(`تم صرف مسحوبات بقيمة ${formatMoney(amount)} ج.م باسم (${recipientName})`);
+        }
+
+        function deleteWithdrawal(id) {
+            const wd = (appState.withdrawals || []).find(w => w.id === id);
+            if (!wd) return;
+            showConfirm('حذف عملية سحب', `هل تريد إلغاء عملية السحب (${formatMoney(wd.amount)} ج.م) وإعادتها للخزينة؟`, () => {
+                appState.cashBalance += wd.amount;
+                appState.withdrawals = appState.withdrawals.filter(w => w.id !== id);
+                saveState();
+                refreshAllViews();
+                showToast('تم إلغاء عملية السحب وإعادة المبلغ للخزينة');
+            });
+        }
+
+        function renderWithdrawalsTable() {
+            const tbody = document.getElementById('withdrawals-tbody');
+            if (!tbody) return;
+            const list = appState.withdrawals || [];
+            const total = list.reduce((s, w) => s + w.amount, 0);
+            document.getElementById('total-wd-badge').textContent = `إجمالي المسحوبات: ${formatMoney(total)} ج.م`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد مسحوبات مسجلة حتى الآن</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(w => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-en">${w.date}</td>
+                    <td class="p-3 font-extrabold text-[#0d233a]">${w.recipientName}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] ${w.category === 'employee' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">
+                            ${w.category === 'employee' ? 'مسحوبات موظف' : 'مسحوبات إدارة'}
+                        </span>
+                    </td>
+                    <td class="p-3 text-slate-500">${w.notes || '-'}</td>
+                    <td class="p-3 font-en text-rose-700 font-extrabold">${formatMoney(w.amount)}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteWithdrawal('${w.id}')" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getEmployeeWithdrawalsTotal(empId) {
+            return (appState.withdrawals || [])
+                .filter(w => w.category === 'employee' && w.employeeId === empId)
+                .reduce((s, w) => s + w.amount, 0);
         }
 
         function addEmployee() {
@@ -2599,12 +2812,12 @@
             const allowance = parseFloat(document.getElementById('emp-allowance').value) || 0;
 
             if (!name || salary <= 0) {
-                showToast('يرجى إدخال اسم الموظف والراتب الأساسي', 'error');
+                showToast('يرجى إدخال اسم الموظف والمرتب الأساسي', 'error');
                 return;
             }
             appState.employees.push({
                 id: 'EMP-' + Date.now(),
-                name, role, dept, salary, allowance, advances: 0
+                name, role, dept, salary, allowance
             });
             document.getElementById('emp-name').value = '';
             document.getElementById('emp-role').value = '';
@@ -2612,7 +2825,16 @@
             document.getElementById('emp-allowance').value = 0;
             saveState();
             refreshAllViews();
-            showToast(`تم تسجيل الموظف "${name}" في كشف العاملين`);
+            showToast(`تم تسجيل الموظف "${name}" في القائمة التعريفية`);
+        }
+
+        function deleteEmployee(empId) {
+            showConfirm('حذف موظف', 'هل تريد حذف هذا الموظف من القائمة التعريفية؟', () => {
+                appState.employees = appState.employees.filter(e => e.id !== empId);
+                saveState();
+                refreshAllViews();
+                showToast('تم حذف الموظف');
+            });
         }
 
         function getEmployeeAttendanceDeduction(emp) {
@@ -2626,40 +2848,32 @@
         function renderEmployeesTable() {
             const tbody = document.getElementById('employees-tbody');
             if (appState.employees.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">لا يوجد موظفون مسجلون حالياً</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400">لا يوجد موظفون مسجلون حالياً</td></tr>';
                 return;
             }
             tbody.innerHTML = appState.employees.map(emp => {
                 const { absentDays, lateDays, deduction } = getEmployeeAttendanceDeduction(emp);
+                const empWithdrawals = getEmployeeWithdrawalsTotal(emp.id);
                 const gross = emp.salary + (emp.allowance || 0);
-                const netPay = Math.max(0, gross - deduction - (emp.advances || 0));
+                const netPay = Math.max(0, gross - deduction - empWithdrawals);
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="p-3 font-extrabold text-[#0d233a]">${emp.name}</td>
-                        <td class="p-3 text-slate-600">${emp.role} — <span class="text-sky-700">${emp.dept}</span></td>
+                        <td class="p-3 text-slate-600">${emp.role}</td>
+                        <td class="p-3"><span class="px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-800">${emp.dept}</span></td>
                         <td class="p-3 font-en">${formatMoney(gross)}</td>
                         <td class="p-3 text-rose-600">
                             ${absentDays} غياب / ${lateDays} تأخير
                             <div class="font-en text-[11px]">(-${formatMoney(deduction)})</div>
                         </td>
-                        <td class="p-3 font-en text-amber-700">${formatMoney(emp.advances || 0)}</td>
+                        <td class="p-3 font-en text-amber-700">${formatMoney(empWithdrawals)}</td>
                         <td class="p-3 font-en font-extrabold text-emerald-700">${formatMoney(netPay)}</td>
                         <td class="p-3 text-center">
-                            <button onclick="addEmployeeAdvance('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px]">سلفة 500</button>
+                            <button onclick="deleteEmployee('${emp.id}')" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
                         </td>
                     </tr>
                 `;
             }).join('');
-        }
-
-        function addEmployeeAdvance(empId) {
-            const emp = appState.employees.find(e => e.id === empId);
-            if (!emp) return;
-            emp.advances = (emp.advances || 0) + 500;
-            appState.cashBalance -= 500;
-            saveState();
-            refreshAllViews();
-            showToast(`تم صرف سلفة 500 ج.م للموظف ${emp.name}`);
         }
 
         function postMonthlyPayroll() {
@@ -2670,20 +2884,20 @@
             let totalNetPayroll = 0;
             appState.employees.forEach(emp => {
                 const { deduction } = getEmployeeAttendanceDeduction(emp);
+                const empWithdrawals = getEmployeeWithdrawalsTotal(emp.id);
                 const gross = emp.salary + (emp.allowance || 0);
-                totalNetPayroll += Math.max(0, gross - deduction - (emp.advances || 0));
+                totalNetPayroll += Math.max(0, gross - deduction - empWithdrawals);
             });
 
-            showConfirm('اعتماد وصرف مسير الرواتب', `سيتم صرف صافي الرواتب بإجمالي (${formatMoney(totalNetPayroll)} ج.م) من الخزينة وتسجيلها في قائمة الدخل. هل تريد المتابعة؟`, () => {
+            showConfirm('اعتماد وصرف صافي الرواتب', `سيتم صرف صافي المرتبات بعد خصم المسحوبات بإجمالي (${formatMoney(totalNetPayroll)} ج.م) من الخزينة وتسجيلها في قائمة الدخل. هل تريد المتابعة؟`, () => {
                 appState.cashBalance -= totalNetPayroll;
                 appState.expenses.unshift({
                     id: 'PAYROLL-' + Date.now(),
                     date: getTodayIso(),
-                    desc: `مسير رواتب العاملين (${appState.employees.length} موظف)`,
+                    desc: `صافي رواتب العاملين (${appState.employees.length} موظف)`,
                     category: 'رواتب وأجور',
                     amount: totalNetPayroll
                 });
-                appState.employees.forEach(e => e.advances = 0);
                 saveState();
                 refreshAllViews();
                 showToast('تم صرف الرواتب وترحيلها لقائمة الدخل والخزينة');
@@ -2780,11 +2994,9 @@
         function renderPnL() {
             const totalRevenue = appState.invoices.reduce((s, i) => s + i.net, 0);
             const totalCOGS = appState.invoices.reduce((s, i) => s + i.cogs, 0);
-            const companyCustomerExpenses = appState.customerExpenses
-                .filter(e => e.treatment === 'company')
-                .reduce((s, e) => s + e.amount, 0);
+            const generalExpensesTotal = (appState.generalExpenses || []).reduce((s, e) => s + e.amount, 0);
 
-            const contributionMargin = totalRevenue - totalCOGS - companyCustomerExpenses;
+            const contributionMargin = totalRevenue - totalCOGS - generalExpensesTotal;
             const cmRatio = totalRevenue > 0 ? (contributionMargin / totalRevenue) : 0;
             const totalOpEx = appState.expenses.reduce((s, e) => s + e.amount, 0);
             const netOperatingProfit = contributionMargin - totalOpEx;
@@ -2799,15 +3011,15 @@
                     <span class="font-en font-bold">(${formatMoney(totalCOGS)}) ج.م</span>
                 </div>
                 <div class="flex justify-between py-2 border-b border-slate-100 text-amber-700">
-                    <span>(-) مصاريف العملاء والتوزيع المحملة على الشركة</span>
-                    <span class="font-en font-bold">(${formatMoney(companyCustomerExpenses)}) ج.م</span>
+                    <span>(-) المصروفات العامة (شحن وتوصيل ونثريات)</span>
+                    <span class="font-en font-bold">(${formatMoney(generalExpensesTotal)}) ج.م</span>
                 </div>
                 <div class="flex justify-between py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-900 font-extrabold">
                     <span>(=) هامش المساهمة <span class="font-en">Contribution Margin</span> (${(cmRatio * 100).toFixed(1)}%)</span>
                     <span class="font-en">${formatMoney(contributionMargin)} ج.م</span>
                 </div>
                 <div class="flex justify-between py-2 border-b border-slate-100 text-rose-700">
-                    <span>(-) المصروفات التشغيلية والرواتب والأجور</span>
+                    <span>(-) المصروفات الإدارية والرواتب والأجور</span>
                     <span class="font-en font-bold">(${formatMoney(totalOpEx)}) ج.م</span>
                 </div>
                 <div class="flex justify-between py-3 px-4 rounded-xl bg-[#0d233a] text-white font-extrabold text-base">
@@ -2828,6 +3040,40 @@
                         <span class="font-en font-extrabold text-rose-700">-${formatMoney(e.amount)}</span>
                     </div>
                 `).join('');
+        }
+
+        function updateSidebarSummary() {
+            const totalAR = appState.invoices.reduce((s, i) => s + Math.max(0, i.net - i.paid), 0);
+            document.getElementById('sidebar-cash-balance').textContent = `${formatMoney(appState.cashBalance)} ج.م`;
+            document.getElementById('sidebar-ar-balance').textContent = `${formatMoney(totalAR)} ج.م`;
+        }
+
+        function updateDashboardMetrics() {
+            const totalRevenue = appState.invoices.reduce((s, i) => s + i.net, 0);
+            const totalCOGS = appState.invoices.reduce((s, i) => s + i.cogs, 0);
+            const generalExpensesTotal = (appState.generalExpenses || []).reduce((s, e) => s + e.amount, 0);
+            const grossProfit = totalRevenue - totalCOGS - generalExpensesTotal;
+            const totalOpEx = appState.expenses.reduce((s, e) => s + e.amount, 0);
+            const netProfit = grossProfit - totalOpEx;
+            const totalAR = appState.invoices.reduce((s, i) => s + Math.max(0, i.net - i.paid), 0);
+            const totalWithdrawals = (appState.withdrawals || []).reduce((s, w) => s + w.amount, 0);
+            const empWithdrawals = (appState.withdrawals || []).filter(w => w.category === 'employee').reduce((s, w) => s + w.amount, 0);
+            const mgmtWithdrawals = totalWithdrawals - empWithdrawals;
+
+            const marginRatio = totalRevenue > 0 ? (grossProfit / totalRevenue) : 0;
+            const breakEvenSales = marginRatio > 0 ? (totalOpEx / marginRatio) : 0;
+
+            document.getElementById('kpi-revenue').textContent = `${formatMoney(totalRevenue)} ج.م`;
+            document.getElementById('kpi-inv-count').textContent = `${appState.invoices.length} فواتير معتمدة`;
+            document.getElementById('kpi-gross-profit').textContent = `${formatMoney(grossProfit)} ج.م`;
+            document.getElementById('kpi-gross-margin').textContent = `نسبة هامش المساهمة: ${(marginRatio * 100).toFixed(1)}%`;
+            document.getElementById('kpi-ar').textContent = `${formatMoney(totalAR)} ج.م`;
+            document.getElementById('kpi-withdrawals').textContent = `${formatMoney(totalWithdrawals)} ج.م`;
+            document.getElementById('kpi-withdrawals-sub').textContent = `موظفين: ${formatMoney(empWithdrawals)} | إدارة: ${formatMoney(mgmtWithdrawals)}`;
+            document.getElementById('kpi-net-profit').textContent = `${formatMoney(netProfit)} ج.م`;
+            document.getElementById('kpi-breakeven').textContent = `نقطة التعادل: ${formatMoney(breakEvenSales)} ج.م`;
+
+            renderCharts(totalRevenue, totalCOGS + generalExpensesTotal, netProfit);
         }
 
         function updateSidebarSummary() {
@@ -3011,14 +3257,20 @@
             addSupplier,
             fillPurchaseDefaultCost,
             recordPurchase,
-            paySupplierBalance,
+            prepareSupplierPartialPayment,
+            updateSupplierPayRemainingHint,
+            submitSupplierPayment,
             addOrUpdateInventoryItem,
             renderInventoryTable,
             addCustomer,
             receiveCustomerPayment,
-            addCustomerExpense,
+            addGeneralExpense,
+            deleteGeneralExpense,
+            toggleWithdrawalEmployeeSelect,
+            addWithdrawal,
+            deleteWithdrawal,
             addEmployee,
-            addEmployeeAdvance,
+            deleteEmployee,
             postMonthlyPayroll,
             recordAttendance,
             renderAttendanceTable,
@@ -3032,8 +3284,10 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadLocalState();
             const today = getTodayIso();
-            document.getElementById('cexp-date').value = today;
-            document.getElementById('att-date').value = today;
+            if (document.getElementById('gexp-date')) document.getElementById('gexp-date').value = today;
+            if (document.getElementById('wd-date')) document.getElementById('wd-date').value = today;
+            if (document.getElementById('sup-pay-date')) document.getElementById('sup-pay-date').value = today;
+            if (document.getElementById('att-date')) document.getElementById('att-date').value = today;
             resetInvoiceForm();
             refreshAllViews();
             initCloudSync();
