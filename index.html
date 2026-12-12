@@ -209,4 +209,1074 @@
             justify-content: space-between;
             margin-top: 28px;
             margin-bottom: 42px;
-            break-inside
+            break-inside: avoid;
+        }
+        #invoicePrintSheet .inv-sign-box { position: relative; width: 36.4%; min-width: 36.4%; direction: rtl; }
+        #invoicePrintSheet .inv-sign-box.recv { text-align: left; }
+        #invoicePrintSheet .inv-sign-box.auth { text-align: right; }
+        #invoicePrintSheet .inv-sign-label { font-size: 15px; font-weight: 800; line-height: 1.5; white-space: nowrap; }
+        #invoicePrintSheet .inv-sign-line { height: 62px; border-bottom: 1.5px solid var(--inv-line); }
+        #invoicePrintSheet .inv-stamp {
+            position: absolute;
+            right: 22%;
+            bottom: -38px;
+            width: 118px;
+            height: auto;
+            max-width: none;
+            opacity: .85;
+            transform: rotate(-8deg);
+            mix-blend-mode: multiply;
+            pointer-events: none;
+        }
+
+        /* footer bar (full bleed, pinned to the bottom of the page) */
+        #invoicePrintSheet .inv-footer {
+            margin-top: auto;
+            direction: ltr;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 48px 16px;
+            background: #0d3358;
+            border-top: 6px solid #2a95ab;
+            color: #ffffff;
+            font-size: 14.5px;
+            font-weight: 500;
+            break-inside: avoid;
+        }
+        #invoicePrintSheet .inv-footer .item { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+        #invoicePrintSheet .inv-footer svg { width: 18px; height: 18px; fill: #4cc3dc; flex: none; }
+        #invoicePrintSheet .inv-footer .dot { color: #ffffff; font-size: 12px; }
+
+        /* ===== Print: one clean A4 page (or more when the invoice is long) ===== */
+        @page { size: A4; margin: 0; }
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            body:has(#printPreviewModal:not(.hidden)) > *:not(#printPreviewModal) {
+                display: none !important;
+            }
+            #printPreviewModal.hidden {
+                display: none !important;
+            }
+            #printPreviewModal:not(.hidden) {
+                position: static !important;
+                display: block !important;
+                inset: auto !important;
+                width: auto !important;
+                height: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                backdrop-filter: none !important;
+            }
+            #printPreviewModal .inv-stage { width: 210mm !important; margin: 0 !important; }
+            #printPreviewModal .inv-toolbar { display: none !important; }
+            #invoicePrintSheet {
+                zoom: 1 !important;
+                width: 210mm !important;
+                min-height: 296mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+            .print\:hidden { display: none !important; }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased">
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <div class="min-h-screen flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-40 h-screen w-64 bg-az-navy text-white flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0 shadow-2xl shrink-0">
+            <!-- Brand Header -->
+            <div class="p-4 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- AZ PHARM Emblem SVG -->
+                    <svg class="w-11 h-11 shrink-0" viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="azSideGrad" x1="0" y1="0" x2="0" y2="130" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#19A5C2"/>
+                                <stop offset="100%" stop-color="#38BDF8"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- A -->
+                        <path d="M12 76 L34 14 H48 L70 76 H55 L50 61 H32 L27 76 H12 Z M36 49 H46 L41 31 L36 49 Z" fill="url(#azSideGrad)"/>
+                        <!-- Flask inside A -->
+                        <path d="M36 46 H46 V55 L55 71 C56.5 73.5 54.7 76.5 51.8 76.5 H30.2 C27.3 76.5 25.5 73.5 27 71 L36 55 V46 Z" fill="#043353" stroke="#7DD3FC" stroke-width="2.2" stroke-linejoin="round"/>
+                        <circle cx="41" cy="61" r="2.3" fill="#38BDF8"/>
+                        <circle cx="36" cy="68" r="2.8" fill="#38BDF8"/>
+                        <circle cx="46" cy="67" r="3.2" fill="#7DD3FC"/>
+                        <!-- Z -->
+                        <path d="M74 14 H122 V25 L89 64 H123 V76 H72 V65 L105 26 H74 V14 Z" fill="url(#azSideGrad)"/>
+                        <!-- Atom beside Z -->
+                        <g transform="translate(148, 45)" stroke="#7DD3FC" stroke-width="2.4" fill="none">
+                            <ellipse cx="0" cy="0" rx="22" ry="8" transform="rotate(0)"/>
+                            <ellipse cx="0" cy="0" rx="22" ry="8" transform="rotate(60)"/>
+                            <ellipse cx="0" cy="0" rx="22" ry="8" transform="rotate(120)"/>
+                            <circle cx="0" cy="0" r="4.5" fill="#38BDF8" stroke="none"/>
+                        </g>
+                        <!-- PHARM -->
+                        <text x="90" y="112" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, Arial, sans-serif" font-weight="900" font-size="28" letter-spacing="4">PHARM</text>
+                    </svg>
+                    <div>
+                        <h1 class="font-black text-base tracking-wide leading-tight">AZ PHARM</h1>
+                        <p class="text-[10px] text-cyan-300 font-bold">ERP &amp; POS SYSTEM</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <!-- Primary POS CTA -->
+            <div class="p-3">
+                <button onclick="navigateTo('sales-pos'); switchSalesSubTab('pos');" class="w-full py-2.5 px-4 rounded-xl bg-az-green hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    <span>+ بيع جديد</span>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 overflow-y-auto px-3 space-y-1 text-xs font-bold">
+                <p class="px-3 pt-2 pb-1 text-[10px] text-cyan-300/70 uppercase tracking-wider">الوحدات</p>
+                <button id="nav-btn-dashboard" onclick="navigateTo('dashboard')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-az-sidebarActive text-white border border-white/10 transition">
+                    <i class="fa-solid fa-table-cells-large w-4 text-center"></i><span>لوحة التحكم</span>
+                </button>
+                <button id="nav-btn-customers" onclick="navigateTo('customers')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-users w-4 text-center"></i><span>العملاء والموردون</span>
+                </button>
+                <button id="nav-btn-inventory" onclick="navigateTo('inventory')" class="nav-leaf w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-boxes-stacked w-4 text-center"></i><span>المخزون والأصناف</span></span>
+                    <span id="sidebar-lowstock-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">0</span>
+                </button>
+                <button id="nav-btn-purchases" onclick="navigateTo('purchases')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-file-invoice-dollar w-4 text-center"></i><span>المشتريات</span>
+                </button>
+                <button id="nav-btn-sales-pos" onclick="navigateTo('sales-pos')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-cart-shopping w-4 text-center"></i><span>المبيعات ونقاط البيع</span>
+                </button>
+                <button id="nav-btn-returns" onclick="navigateTo('returns')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-rotate-left w-4 text-center"></i><span>المرتجعات</span>
+                </button>
+                <button id="nav-btn-exchanges" onclick="navigateTo('exchanges')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-right-left w-4 text-center"></i><span>الاستبدال</span>
+                </button>
+                <button id="nav-btn-expenses" onclick="navigateTo('expenses')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-wallet w-4 text-center"></i><span>المصروفات والمسحوبات</span>
+                </button>
+                <button id="nav-btn-treasury" onclick="navigateTo('treasury')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-landmark w-4 text-center"></i><span>الخزينة</span>
+                </button>
+                <button id="nav-btn-reports" onclick="navigateTo('reports')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-chart-column w-4 text-center"></i><span>التقارير</span>
+                </button>
+                <button id="nav-btn-hr" onclick="navigateTo('hr')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-user-group w-4 text-center"></i><span>الموارد البشرية</span>
+                </button>
+                <button id="nav-btn-settings" onclick="navigateTo('settings')" class="nav-leaf w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition">
+                    <i class="fa-solid fa-gear w-4 text-center"></i><span>الإعدادات والسحابة</span>
+                </button>
+            </nav>
+
+            <!-- Footer Controls -->
+            <div class="p-3 border-t border-white/10 space-y-1.5 text-xs font-bold">
+                <button onclick="openAutoBackupsModal()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 transition">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i><span>حفظ تلقائي</span></span>
+                    <span id="sidebarSaveClock" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">جاهز</span>
+                </button>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="toggleLanguage()" class="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 transition">
+                        <i class="fa-solid fa-globe text-cyan-300"></i><span id="langToggleLabel">English</span>
+                    </button>
+                    <button onclick="toggleDarkMode()" class="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 transition">
+                        <i id="darkModeIcon" class="fa-regular fa-moon text-cyan-300"></i><span id="darkModeLabel">Dark</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Mobile Header -->
+            <header class="lg:hidden sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+                <button onclick="toggleSidebar()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-az-navy dark:text-white">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <span class="font-black text-az-navy dark:text-white">AZ PHARM ERP</span>
+                <button onclick="navigateTo('sales-pos'); switchSalesSubTab('pos');" class="px-3 py-1.5 rounded-xl bg-az-green text-white text-xs font-extrabold">+ بيع</button>
+            </header>
+
+            <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto space-y-6">
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="app-view space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">مبيعات اليوم</p>
+                                <h3 id="dash-today-sales" class="text-xl font-black text-slate-900 dark:text-white mt-1">0.00 ج.م</h3>
+                                <p class="text-[11px] font-bold text-emerald-600 mt-1">نشط اليوم</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-az-navy dark:text-cyan-300 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">أصناف المخزون</p>
+                                <h3 id="dash-total-items" class="text-xl font-black text-slate-900 dark:text-white mt-1">0 الأصناف</h3>
+                                <p id="dash-low-stock-sub" class="text-[11px] font-bold text-slate-500 mt-1">0 مخزون منخفض</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-az-green flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-box"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">تنبيهات المخزون</p>
+                                <h3 id="dash-alerts-count" class="text-xl font-black text-slate-900 dark:text-white mt-1">0</h3>
+                                <p id="dash-out-of-stock" class="text-[11px] font-bold text-rose-600 mt-1 flex items-center gap-1"><span>0 نفذ من المخزون</span></p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">الموظفون النشطون</p>
+                                <h3 id="dash-active-emp" class="text-xl font-black text-slate-900 dark:text-white mt-1">0 / 0</h3>
+                                <p id="dash-inactive-emp" class="text-[11px] font-bold text-slate-400 mt-1">0 غير نشط</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-extrabold text-base">نظرة عامة على الإيرادات</h3>
+                                    <p id="revChartSubtitle" class="text-xs text-slate-400 font-bold">أسبوعي - أيام الأسبوع</p>
+                                </div>
+                                <select id="revPeriodSelect" onchange="renderDashboardCharts()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs font-bold">
+                                    <option value="week">هذا الأسبوع</option>
+                                    <option value="month">شهري</option>
+                                    <option value="year">سنوي</option>
+                                </select>
+                            </div>
+                            <div class="h-64"><canvas id="revenueBarChart"></canvas></div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                            <h3 class="font-extrabold text-base mb-2">المبيعات حسب الفئة</h3>
+                            <div class="h-44"><canvas id="categoryDonutChart"></canvas></div>
+                            <div id="categoryLegendList" class="mt-4 space-y-2 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <h3 class="font-extrabold text-base mb-4">الأصناف الأكثر مبيعاً</h3>
+                            <div id="topSellingList" class="space-y-4"></div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-extrabold text-base">التنبيهات والإشعارات</h3>
+                                <span id="pendingAlertsBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">0 معلق</span>
+                            </div>
+                            <div id="dashboardAlertsContainer" class="flex-1 flex flex-col items-center justify-center gap-2 min-h-[140px]"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. CUSTOMERS & SUPPLIERS (INCLUDING UNIFIED DUAL ACCOUNT) -->
+                <section id="view-customers" class="app-view hidden space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="party-tab-customers" onclick="switchPartyTab('customers')" class="px-4 py-2 rounded-xl bg-az-navy text-white text-xs font-extrabold">حسابات العملاء</button>
+                            <button id="party-tab-suppliers" onclick="switchPartyTab('suppliers')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">حسابات الموردين</button>
+                            <button id="party-tab-unified" onclick="switchPartyTab('unified')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">الحساب المشترك (عميل + مورد)</button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input id="partySearchInput" oninput="renderPartiesView()" type="text" placeholder="بحث بالاسم أو الهاتف..." class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs font-bold">
+                            <button id="addPartyBtn" onclick="openCustomerModal()" class="px-4 py-2 rounded-xl bg-az-green text-white text-xs font-extrabold">+ إضافة عميل / حساب مشترك</button>
+                        </div>
+                    </div>
+                    <div id="partiesGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- 3. INVENTORY & PRODUCTS -->
+                <section id="view-inventory" class="app-view hidden space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs text-slate-400 font-bold">إجمالي تكلفة المخزون (بسعر الشراء)</p>
+                            <h3 id="invTotalCostVal" class="text-xl font-black text-slate-900 dark:text-white mt-1">0.00 ج.م</h3>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs text-slate-400 font-bold">إجمالي قيمة المخزون (بسعر البيع)</p>
+                            <h3 id="invTotalSellVal" class="text-xl font-black text-emerald-600 mt-1">0.00 ج.م</h3>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs text-slate-400 font-bold">صافي الربح المتوقع للمخزون</p>
+                            <h3 id="invExpectedProfitVal" class="text-xl font-black text-az-teal mt-1">0.00 ج.م</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input id="invSearchInput" oninput="renderInventoryView()" type="text" placeholder="بحث بالكود أو اسم الصنف..." class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs font-bold">
+                            <select id="invCategoryFilter" onchange="renderInventoryView()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs font-bold">
+                                <option value="all">كل الفئات</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openStockAdjustmentModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-extrabold">تسوية جردية</button>
+                            <button onclick="openProductModal()" class="px-4 py-2 rounded-xl bg-az-navy text-white text-xs font-extrabold">+ إضافة صنف جديد</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 font-extrabold">
+                                <tr>
+                                    <th class="py-3 px-4">الكود</th>
+                                    <th class="py-3 px-4">اسم الصنف</th>
+                                    <th class="py-3 px-4">الفئة</th>
+                                    <th class="py-3 px-4">سعر الشراء</th>
+                                    <th class="py-3 px-4">سعر البيع</th>
+                                    <th class="py-3 px-4 text-center">الرصيد</th>
+                                    <th class="py-3 px-4">إجمالي الشراء</th>
+                                    <th class="py-3 px-4">إجمالي البيع</th>
+                                    <th class="py-3 px-4 text-center">تعديل</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 4. PURCHASES VIEW -->
+                <section id="view-purchases" class="app-view hidden space-y-6">
+                    <form onsubmit="savePurchaseInvoice(event)" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                        <input type="hidden" id="editingPurchaseId" value="">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 id="purFormTitle" class="font-extrabold text-base">تسجيل فاتورة مشتريات جديدة</h3>
+                            <span id="purTotalDisplay" class="font-black text-az-navy dark:text-cyan-300 text-sm">الإجمالي: 0.00 ج.م</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div>
+                                <label class="block font-bold mb-1">المورد</label>
+                                <select id="purSupplierSelect" required class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">نظام السداد</label>
+                                <select id="purPaymentTerm" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                                    <option value="نقدي">نقدي</option>
+                                    <option value="آجل">آجل</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">التاريخ</label>
+                                <input type="date" id="purDate" required class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-50 dark:bg-slate-800">
+                                    <tr><th class="p-2">الصنف</th><th class="p-2">الكمية</th><th class="p-2">تكلفة الوحدة</th><th class="p-2"></th></tr>
+                                </thead>
+                                <tbody id="purchaseLinesBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <button type="button" onclick="addPurchaseLineRow()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">+ إضافة سطر صنف</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-az-navy text-white text-xs font-extrabold">حفظ فاتورة المشتريات</button>
+                        </div>
+                    </form>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                <tr><th class="py-3 px-4">رقم الفاتورة</th><th class="py-3 px-4">المورد</th><th class="py-3 px-4">التاريخ</th><th class="py-3 px-4">السداد</th><th class="py-3 px-4">الإجمالي</th><th class="py-3 px-4 text-center">الإجراءات</th></tr>
+                            </thead>
+                            <tbody id="purchaseHistoryBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 5. SALES & POS VIEW -->
+                <section id="view-sales-pos" class="app-view hidden space-y-5">
+                    <div class="flex items-center gap-2">
+                        <button id="sal-sub-pos" onclick="switchSalesSubTab('pos')" class="px-4 py-2 rounded-xl bg-az-navy text-white text-xs font-extrabold">نقطة البيع / إصدار فاتورة</button>
+                        <button id="sal-sub-list" onclick="switchSalesSubTab('list')" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold">سجل فواتير المبيعات</button>
+                    </div>
+
+                    <div id="sal-panel-pos" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-3">
+                            <input id="posSearchInput" oninput="renderPosCatalogGrid()" type="text" placeholder="ابحث بالكود أو اسم الصنف للإضافة السريعة..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs font-bold">
+                            <div id="posProductsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[520px] overflow-y-auto"></div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-4">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 id="posFormHeaderTitle" class="font-extrabold text-sm">فاتورة مبيعات جديدة</h3>
+                                    <button onclick="resetPosCart()" class="text-xs text-rose-500 font-bold">تفريغ</button>
+                                </div>
+                                <input type="hidden" id="editingSalesId" value="">
+                                <div class="space-y-2 text-xs">
+                                    <div class="flex gap-1.5">
+                                        <select id="posCustomerSelect" class="flex-1 px-2.5 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+                                        <button type="button" onclick="openQuickAddCustomerModal()" class="px-3 py-2 rounded-xl bg-az-teal text-white font-extrabold shrink-0">+ إضافة عميل</button>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <input type="date" id="posInvoiceDate" class="px-2.5 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                                        <select id="posPaymentTerm" class="px-2.5 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                                            <option value="نقدي">نقدي</option>
+                                            <option value="آجل">آجل</option>
+                                            <option value="30 يوم">30 يوم</option>
+                                        </select>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <input type="number" id="posDiscountAmount" min="0" step="0.01" value="0" oninput="renderPosCart()" placeholder="قيمة الخصم (ج.م)" class="px-2.5 py-2 rounded-xl border border-amber-300 dark:border-amber-700 dark:bg-slate-800 font-bold">
+                                        <input type="text" id="posDiscountReason" placeholder="سبب الخصم (اختياري)" class="px-2.5 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                                    </div>
+                                    <input type="text" id="posInvoiceNotes" placeholder="ملاحظات الفاتورة (اختياري)" class="w-full px-2.5 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                                    <label class="flex items-center gap-2 font-bold cursor-pointer">
+                                        <input type="checkbox" id="posVatCheckbox" onchange="renderPosCart()">
+                                        <span>إضافة ضريبة القيمة المضافة (14%)</span>
+                                    </label>
+                                </div>
+                                <div id="posCartItemsList" class="space-y-2 max-h-60 overflow-y-auto border-t border-b py-2"></div>
+                            </div>
+
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between"><span>المجموع الفرعي:</span><strong id="posSubTotal">0.00 ج.م</strong></div>
+                                <div class="flex justify-between text-amber-600"><span>الخصم:</span><strong id="posDiscountDisplay">0.00 ج.م</strong></div>
+                                <div class="flex justify-between"><span>الضريبة:</span><strong id="posVatTotal">0.00 ج.م</strong></div>
+                                <div class="flex justify-between text-base font-black text-az-navy dark:text-cyan-300 pt-1 border-t"><span>الإجمالي النهائي:</span><span id="posGrandTotal">0.00 ج.م</span></div>
+                                <button onclick="completePosSale()" class="w-full py-3 rounded-xl bg-az-green hover:bg-emerald-700 text-white font-black text-sm shadow-lg transition">حفظ وطباعة الفاتورة</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sal-panel-list" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                <tr><th class="py-3 px-4">رقم الفاتورة</th><th class="py-3 px-4">العميل</th><th class="py-3 px-4">التاريخ</th><th class="py-3 px-4">نظام السداد</th><th class="py-3 px-4">الإجمالي</th><th class="py-3 px-4">المدفوع</th><th class="py-3 px-4 text-center">الإجراءات</th></tr>
+                            </thead>
+                            <tbody id="salesHistoryBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 6. RETURNS VIEW -->
+                <section id="view-returns" class="app-view hidden space-y-5">
+                    <form onsubmit="submitReturnForm(event)" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                        <select id="retProdSelect" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+                        <input type="number" id="retQtyInput" min="1" value="1" placeholder="الكمية" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                        <input type="text" id="retReasonInput" placeholder="سبب المرتجع" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">تسجيل مرتجع مبيعات</button>
+                    </form>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                <tr><th class="py-3 px-4">رقم المرتجع</th><th class="py-3 px-4">التاريخ</th><th class="py-3 px-4">الصنف</th><th class="py-3 px-4">الكمية</th><th class="py-3 px-4">القيمة المستردة</th><th class="py-3 px-4">السبب</th></tr>
+                            </thead>
+                            <tbody id="returnsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 7. EXCHANGES VIEW -->
+                <section id="view-exchanges" class="app-view hidden space-y-5">
+                    <form onsubmit="submitExchangeForm(event)" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                        <select id="exchInProdSelect" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+                        <select id="exchOutProdSelect" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+                        <input type="number" id="exchQtyInput" min="1" value="1" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">تنفيذ الاستبدال</button>
+                    </form>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                <tr><th class="py-3 px-4">رقم الحركة</th><th class="py-3 px-4">التاريخ</th><th class="py-3 px-4">الصنف المستلم</th><th class="py-3 px-4">الصنف البديل</th><th class="py-3 px-4">الكمية</th><th class="py-3 px-4">فرق السعر</th></tr>
+                            </thead>
+                            <tbody id="exchangesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 8. EXPENSES & WITHDRAWALS VIEW -->
+                <section id="view-expenses" class="app-view hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <form onsubmit="submitExpenseForm(event)" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-3 text-xs">
+                            <h3 class="font-extrabold text-sm">تسجيل مصروفات عامة / مصروفات موظفين</h3>
+                            <select id="expCatSelect" onchange="toggleExpenseEmployeeField()" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                                <option value="مصروفات عامة - إيجار ومرافق">مصروفات عامة - إيجار ومرافق</option>
+                                <option value="مصروفات عامة - شحن وتوصيل">مصروفات عامة - شحن وتوصيل</option>
+                                <option value="مصروفات عامة - أخرى">مصروفات عامة - أخرى</option>
+                                <option value="مصروفات موظفين - انتقالات وعهد">مصروفات موظفين - انتقالات وعهد</option>
+                            </select>
+                            <div id="expEmployeeWrapper" class="hidden">
+                                <select id="expEmpSelect" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+                            </div>
+                            <input type="number" id="expAmtInput" min="1" step="0.01" required placeholder="المبلغ" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <input type="text" id="expDescInput" required placeholder="البيان / التفاصيل" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-extrabold">تسجيل المصروف</button>
+                        </form>
+
+                        <form onsubmit="submitAdminWithdrawal(event)" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-3 text-xs">
+                            <h3 class="font-extrabold text-sm">تسجيل مسحوبات إدارية</h3>
+                            <input type="text" id="wdPersonInput" required placeholder="اسم الشريك / المسؤول" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <input type="number" id="wdAmountInput" min="1" step="0.01" required placeholder="المبلغ المسحوب" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <input type="text" id="wdNotesInput" required placeholder="ملاحظات المسحوبات" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-extrabold">تسجيل المسحوبات الإدارية</button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                <tr><th class="py-3 px-4">التاريخ</th><th class="py-3 px-4">التصنيف</th><th class="py-3 px-4">الموظف / المستفيد</th><th class="py-3 px-4">البيان</th><th class="py-3 px-4">المبلغ</th></tr>
+                            </thead>
+                            <tbody id="expensesListBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 9. TREASURY VIEW -->
+                <section id="view-treasury" class="app-view hidden space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">الرصيد</p>
+                                <h3 id="trMainBalanceCard" class="text-xl font-black text-slate-900 dark:text-white mt-1">0.00 ج.م</h3>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-az-navy dark:text-cyan-300 flex items-center justify-center"><i class="fa-solid fa-landmark"></i></div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">إيراد</p>
+                                <h3 id="trTotalIncomeCard" class="text-xl font-black text-emerald-600 mt-1">0.00 ج.م</h3>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">مصروف</p>
+                                <h3 id="trTotalExpenseCard" class="text-xl font-black text-rose-600 mt-1">0.00 ج.م</h3>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="openTreasuryAuditModal()" class="px-3.5 py-2 rounded-xl border border-emerald-500 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">جرد الخزينة</button>
+                            <button onclick="openCloseShiftModal()" class="px-3.5 py-2 rounded-xl border border-amber-500 text-amber-700 dark:text-amber-300 text-xs font-extrabold">Close shift</button>
+                            <button onclick="openAddVaultModal()" class="px-3.5 py-2 rounded-xl border border-az-navy text-az-navy dark:text-cyan-300 text-xs font-extrabold">+ حساب جديد</button>
+                            <button onclick="openTransferMoneyModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-extrabold">تحويل أموال</button>
+                            <button onclick="openNewTransactionModal()" class="px-4 py-2 rounded-xl bg-az-navy text-white text-xs font-extrabold">+ معاملة جديدة</button>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 flex gap-1">
+                            <button id="tr-tab-accounts" onclick="switchTreasurySubTab('accounts')" class="tr-sub-btn px-4 py-1.5 rounded-lg bg-az-navy text-white text-xs font-extrabold">الحسابات</button>
+                            <button id="tr-tab-transactions" onclick="switchTreasurySubTab('transactions')" class="tr-sub-btn px-4 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 text-xs font-bold">المعاملات</button>
+                            <button id="tr-tab-assets" onclick="switchTreasurySubTab('assets')" class="tr-sub-btn px-4 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 text-xs font-bold">الأصول الثابتة</button>
+                        </div>
+                    </div>
+
+                    <div id="tr-panel-accounts" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                    <div id="tr-panel-transactions" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                <tr><th class="py-3 px-4">المرجع</th><th class="py-3 px-4">التاريخ</th><th class="py-3 px-4">الحساب</th><th class="py-3 px-4">النوع</th><th class="py-3 px-4">التصنيف</th><th class="py-3 px-4">البيان</th><th class="py-3 px-4">المبلغ</th></tr>
+                            </thead>
+                            <tbody id="treasuryTransactionsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                    <div id="tr-panel-assets" class="hidden space-y-4">
+                        <form onsubmit="addFixedAsset(event)" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                            <input type="text" id="assetNameInput" required placeholder="اسم الأصل الثابت" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <input type="number" id="assetValInput" required placeholder="القيمة" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <input type="date" id="assetDateInput" required class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">+ إضافة أصل</button>
+                        </form>
+                        <div id="fixedAssetsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                    </div>
+                </section>
+
+                <!-- 10. REPORTS VIEW -->
+                <section id="view-reports" class="app-view hidden space-y-5">
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 max-w-3xl mx-auto space-y-4 text-xs">
+                        <h3 class="font-black text-base text-az-navy dark:text-cyan-300">قائمة الأرباح والخسائر وتقييم المخزون</h3>
+                        <div id="pnlStatementBody" class="space-y-2"></div>
+                    </div>
+                </section>
+
+                <!-- 11. HR VIEW -->
+                <section id="view-hr" class="app-view hidden space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                            <div><p class="text-xs font-bold text-slate-400">الموظفون</p><h3 id="hrTotalEmpCard" class="text-xl font-black mt-1">0</h3></div>
+                            <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-az-navy flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                            <div><p class="text-xs font-bold text-slate-400">حاضر</p><h3 id="hrPresentTodayCard" class="text-xl font-black text-emerald-600 mt-1">0</h3></div>
+                            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-regular fa-circle-check"></i></div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                            <div><p class="text-xs font-bold text-slate-400">الرواتب الإجمالي</p><h3 id="hrTotalSalariesCard" class="text-xl font-black text-indigo-900 dark:text-cyan-300 mt-1">0.00 ج.م</h3></div>
+                            <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-dollar-sign"></i></div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                            <div><p class="text-xs font-bold text-slate-400">المستحق</p><h3 id="hrNetDueCard" class="text-xl font-black text-amber-600 mt-1">0.00 ج.م</h3></div>
+                            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-dollar-sign"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 flex gap-1">
+                            <button id="hr-tab-employees" onclick="switchHrSubTab('employees')" class="hr-sub-btn px-4 py-1.5 rounded-lg bg-az-navy text-white text-xs font-extrabold">الموظفون</button>
+                            <button id="hr-tab-attendance" onclick="switchHrSubTab('attendance')" class="hr-sub-btn px-4 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 text-xs font-bold">الحضور</button>
+                            <button id="hr-tab-salaries" onclick="switchHrSubTab('salaries')" class="hr-sub-btn px-4 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 text-xs font-bold">الرواتب</button>
+                            <button id="hr-tab-advances" onclick="switchHrSubTab('advances')" class="hr-sub-btn px-4 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 text-xs font-bold">السلف</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openEmployeeModal()" class="px-4 py-2 rounded-xl bg-az-navy text-white text-xs font-extrabold">+ موظف جديد</button>
+                            <input id="hrSearchInput" oninput="renderExpensesAndHR()" type="text" placeholder="بحث..." class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <div id="hr-panel-employees" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                <tr><th class="py-3 px-4">رقم الموظف</th><th class="py-3 px-4">الاسم</th><th class="py-3 px-4">المسمى الوظيفي</th><th class="py-3 px-4">القسم</th><th class="py-3 px-4">الراتب الأساسي</th><th class="py-3 px-4">الحالة</th><th class="py-3 px-4">حساب المستخدم</th><th class="py-3 px-4 text-center">الإجراءات</th></tr>
+                            </thead>
+                            <tbody id="employeesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="hr-panel-attendance" class="hidden space-y-4">
+                        <form onsubmit="recordAttendanceForm(event)" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+                            <select id="attEmpSelect" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+                            <input type="date" id="attDateInput" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <input type="time" id="attInInput" value="10:00" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <input type="time" id="attOutInput" value="20:00" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-az-green text-white font-extrabold">تسجيل حضور (10AM-8PM)</button>
+                        </form>
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                    <tr><th class="py-3 px-4">التاريخ</th><th class="py-3 px-4">الموظف</th><th class="py-3 px-4">الحضور</th><th class="py-3 px-4">الانصراف</th><th class="py-3 px-4">الساعات</th><th class="py-3 px-4">الحالة</th></tr>
+                                </thead>
+                                <tbody id="attendanceTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="hr-panel-salaries" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                <tr><th class="py-3 px-4">الكود</th><th class="py-3 px-4">الموظف</th><th class="py-3 px-4">الراتب الأساسي</th><th class="py-3 px-4">إجمالي السلف</th><th class="py-3 px-4">صافي المستحق</th><th class="py-3 px-4 text-center">صرف</th></tr>
+                            </thead>
+                            <tbody id="hrSalariesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="hr-panel-advances" class="hidden space-y-4">
+                        <form onsubmit="submitEmployeeAdvance(event)" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                            <select id="advEmpSelect" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+                            <input type="number" id="advAmountInput" min="1" required placeholder="مبلغ السلفة" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <input type="text" id="advNotesInput" placeholder="ملاحظات" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-extrabold">تسجيل سلفة</button>
+                        </form>
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                                    <tr><th class="py-3 px-4">المرجع</th><th class="py-3 px-4">التاريخ</th><th class="py-3 px-4">الموظف</th><th class="py-3 px-4">المبلغ</th><th class="py-3 px-4">البيان</th></tr>
+                                </thead>
+                                <tbody id="hrAdvancesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 12. SETTINGS & SUPABASE CLOUD SYNC -->
+                <section id="view-settings" class="app-view hidden space-y-6">
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-black text-base text-az-navy dark:text-cyan-300">الربط السحابي مع Supabase والنسخ الاحتياطي</h3>
+                                <p class="text-slate-400">مزامنة تلقائية فورية للبيانات بين أجهزتك</p>
+                            </div>
+                            <span id="cloudStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600">غير متصل</span>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="showSupabaseSqlModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold">1. كود إنشاء الجدول في Supabase</button>
+                            <button type="button" onclick="openSmartPasteModal()" class="px-3.5 py-2 rounded-xl bg-az-teal text-white font-extrabold">لصق وتعبئة تلقائية (Smart Paste)</button>
+                        </div>
+
+                        <form onsubmit="saveSupabaseConfig(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <input type="url" id="sbUrlInput" required placeholder="Project URL (https://xxx.supabase.co)" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold" dir="ltr">
+                            <input type="text" id="sbKeyInput" required placeholder="Anon Public Key (eyJ...)" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold" dir="ltr">
+                            <input type="text" id="sbCompanyIdInput" value="az_pharm_main" placeholder="كود الشركة" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold" dir="ltr">
+                            <label class="md:col-span-3 flex items-center gap-2 font-bold">
+                                <input type="checkbox" id="sbAutoSyncCheck" checked>
+                                <span>تفعيل المزامنة السحابية التلقائية بعد كل حركة</span>
+                            </label>
+                            <div class="md:col-span-3 flex flex-wrap gap-2">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">2. حفظ والاتصال بالسحابة</button>
+                                <button type="button" onclick="syncToSupabaseNow(true)" class="px-4 py-2 rounded-xl bg-az-green text-white font-extrabold">رفع إلى السحابة الآن</button>
+                                <button type="button" onclick="pullFromSupabaseNow(true)" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-extrabold">تحميل من السحابة</button>
+                            </div>
+                        </form>
+
+                        <div class="pt-4 border-t flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold">تصدير نسخة JSON</button>
+                                <label class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold cursor-pointer">
+                                    <span>استيراد نسخة JSON</span>
+                                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                                </label>
+                            </div>
+                            <button onclick="openZeroSystemModal()" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 font-extrabold">تصفير البرنامج</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Customer Modal (With Unified Dual Account Toggle) -->
+    <div id="customerModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="submitCustomerForm(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-3 text-xs shadow-2xl">
+            <h3 class="font-black text-base">بيانات العميل / الحساب المشترك</h3>
+            <input type="hidden" id="editCustId">
+            <input type="text" id="custName" required placeholder="اسم العميل" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <input type="text" id="custPhone" required placeholder="رقم الهاتف" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <input type="text" id="custAddress" placeholder="العنوان (اختياري)" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <select id="custTerms" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                <option value="نقدي">نقدي</option>
+                <option value="آجل">آجل</option>
+                <option value="30 يوم">30 يوم</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+                <input type="number" id="custOpenBal" step="0.01" value="0" placeholder="رصيد أول المدة" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                <select id="custOpenType" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                    <option value="debit">مدين (عليه للشركة)</option>
+                    <option value="credit">دائن (له عند الشركة)</option>
+                </select>
+            </div>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cyan-50 dark:bg-slate-800 font-extrabold text-az-navy dark:text-cyan-300 cursor-pointer">
+                <input type="checkbox" id="custIsAlsoSupplier" onchange="toggleCustSupplierLink()">
+                <span>عميل ومورد في نفس الوقت (دمج الحساب الإجمالي)</span>
+            </label>
+            <div id="custLinkedSupplierWrap" class="hidden">
+                <select id="custLinkedSupplierSelect" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('customerModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">حفظ</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Customer Discount Modal -->
+    <div id="customerDiscountModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="submitCustomerDiscount(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-3 text-xs shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-amber-700 dark:text-amber-400">إضافة خصم على حساب العميل</h3>
+                <button type="button" onclick="closeModal('customerDiscountModal')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="hidden" id="discCustId">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-bold flex justify-between">
+                <span>العميل:</span>
+                <span id="discCustNameDisplay" class="text-az-navy dark:text-cyan-300 font-black"></span>
+            </div>
+            <div>
+                <label class="block font-bold mb-1">قيمة الخصم (ج.م)</label>
+                <input type="number" id="discCustAmount" min="0.01" step="0.01" required placeholder="أدخل مبلغ الخصم..." class="w-full px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 dark:bg-slate-800 font-black">
+            </div>
+            <div>
+                <label class="block font-bold mb-1">سبب الخصم</label>
+                <input type="text" id="discCustReason" required placeholder="مثال: خصم تسوية حساب / خصم كميات / عرض خاص..." class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            </div>
+            <div>
+                <label class="block font-bold mb-1">تاريخ الخصم</label>
+                <input type="date" id="discCustDate" required class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('customerDiscountModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold">تطبيق الخصم</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Supplier Modal -->
+    <div id="supplierModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="submitSupplierForm(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-3 text-xs shadow-2xl">
+            <h3 class="font-black text-base">بيانات المورد / الحساب المشترك</h3>
+            <input type="hidden" id="editSuppId">
+            <input type="text" id="suppName" required placeholder="اسم المورد" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <input type="text" id="suppPhone" required placeholder="رقم الهاتف" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <input type="text" id="suppAddress" placeholder="العنوان (اختياري)" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <div class="grid grid-cols-2 gap-2">
+                <input type="number" id="suppOpenBal" step="0.01" value="0" placeholder="رصيد أول المدة" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                <select id="suppOpenType" class="px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                    <option value="credit">دائن (له عند الشركة)</option>
+                    <option value="debit">مدين (عليه للشركة)</option>
+                </select>
+            </div>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-cyan-50 dark:bg-slate-800 font-extrabold text-az-navy dark:text-cyan-300 cursor-pointer">
+                <input type="checkbox" id="suppIsAlsoCustomer" onchange="toggleSuppCustomerLink()">
+                <span>مورد وعميل في نفس الوقت (دمج الحساب الإجمالي)</span>
+            </label>
+            <div id="suppLinkedCustomerWrap" class="hidden">
+                <select id="suppLinkedCustomerSelect" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('supplierModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">حفظ</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Unified Account Statement Modal -->
+    <div id="unifiedStatementModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full p-5 space-y-4 text-xs shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <h3 id="unifiedStmtTitle" class="font-black text-base text-az-navy dark:text-cyan-300">كشف الحساب الإجمالي الموحد</h3>
+                <button onclick="closeModal('unifiedStatementModal')" class="text-slate-400 hover:text-rose-500 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="unifiedStmtSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            <div class="overflow-auto flex-1 border rounded-xl">
+                <table class="w-full text-right">
+                    <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                        <tr><th class="py-2 px-3">التاريخ</th><th class="py-2 px-3">المرجع</th><th class="py-2 px-3">البيان</th><th class="py-2 px-3">مدين (عليه)</th><th class="py-2 px-3">دائن (له)</th><th class="py-2 px-3">الرصيد التراكمي</th></tr>
+                    </thead>
+                    <tbody id="unifiedStmtBody" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Customer Modal from POS -->
+    <div id="quickCustomerModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="submitQuickCustomerForm(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 space-y-3 text-xs shadow-2xl">
+            <h3 class="font-black text-base">إضافة عميل جديد سريع</h3>
+            <input type="text" id="quickCustName" required placeholder="اسم العميل" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <input type="text" id="quickCustPhone" required placeholder="رقم الهاتف" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <input type="text" id="quickCustAddress" placeholder="العنوان (اختياري)" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <select id="quickCustTerms" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                <option value="نقدي">نقدي</option>
+                <option value="آجل">آجل</option>
+                <option value="30 يوم">30 يوم</option>
+            </select>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('quickCustomerModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-az-green text-white font-extrabold">حفظ وتحديد</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Product Modal (With Clear Labels for Every Field) -->
+    <div id="productModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="saveProductForm(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-3 text-xs shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                <h3 class="font-black text-base text-az-navy dark:text-cyan-300">بيانات الصنف</h3>
+                <button type="button" onclick="closeModal('productModal')" class="text-slate-400 hover:text-rose-500 text-base"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="hidden" id="editProdId">
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="prodSkuInput" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">كود الصنف (SKU)</label>
+                    <input type="text" id="prodSkuInput" required placeholder="مثال: SKU-101" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 font-bold">
+                </div>
+                <div>
+                    <label for="prodCatInput" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">الفئة / القسم</label>
+                    <select id="prodCatInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 font-bold"></select>
+                </div>
+            </div>
+
+            <div>
+                <label for="prodNameInput" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">اسم الصنف</label>
+                <input type="text" id="prodNameInput" required placeholder="أدخل اسم الصنف..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 font-bold">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="prodCostInput" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">سعر الشراء / التكلفة (ج.م)</label>
+                    <input type="number" id="prodCostInput" step="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 font-bold">
+                </div>
+                <div>
+                    <label for="prodPriceInput" class="block font-bold text-emerald-700 dark:text-emerald-400 mb-1">سعر البيع (ج.م)</label>
+                    <input type="number" id="prodPriceInput" step="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 dark:bg-slate-800 font-bold">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="prodStockInput" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">الرصيد الحالي بالمخزن</label>
+                    <input type="number" id="prodStockInput" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 font-bold">
+                </div>
+                <div>
+                    <label for="prodReorderInput" class="block font-bold text-amber-700 dark:text-amber-400 mb-1">حد إعادة الطلب (التنبيه)</label>
+                    <input type="number" id="prodReorderInput" value="10" required placeholder="10" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 font-bold">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" onclick="closeModal('productModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">حفظ الصنف</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Stock Adjustment Modal -->
+    <div id="stockAdjustModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="submitStockAdjustment(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 space-y-3 text-xs shadow-2xl">
+            <h3 class="font-black text-base">تسوية جردية للمخزن</h3>
+            <select id="adjProductSelect" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+            <select id="adjType" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                <option value="add">إضافة زيادة (+)</option>
+                <option value="sub">خصم عجز / تالف (-)</option>
+            </select>
+            <input type="number" id="adjQty" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('stockAdjustModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-extrabold">تحديث</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Invoice Return Modal -->
+    <div id="invoiceReturnModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="submitInvoiceReturnModal(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 space-y-3 text-xs shadow-2xl">
+            <h3 id="invRetModalTitle" class="font-black text-base">مرتجع على الفاتورة</h3>
+            <input type="hidden" id="invRetType">
+            <input type="hidden" id="invRetId">
+            <div class="overflow-auto max-h-60 border rounded-xl">
+                <table class="w-full text-right">
+                    <thead class="bg-slate-50 dark:bg-slate-800 font-extrabold">
+                        <tr><th class="py-2 px-3">الصنف</th><th class="py-2 px-3 text-center">المتاح</th><th class="py-2 px-3 text-center">السعر</th><th class="py-2 px-3 text-center">كمية المرتجع</th></tr>
+                    </thead>
+                    <tbody id="invRetItemsBody" class="divide-y"></tbody>
+                </table>
+            </div>
+            <input type="text" id="invRetReason" placeholder="سبب المرتجع..." class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('invoiceReturnModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-extrabold">تنفيذ المرتجع</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Employee Modal -->
+    <div id="employeeModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="addEmployeeForm(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-3 text-xs shadow-2xl">
+            <h3 class="font-black text-base">إضافة موظف جديد</h3>
+            <input type="text" id="empNameInput" required placeholder="اسم الموظف" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <input type="text" id="empRoleInput" required placeholder="المسمى الوظيفي" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <select id="empDeptInput" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                <option value="المبيعات ونقاط البيع">المبيعات ونقاط البيع</option>
+                <option value="المخزن والتجهيز">المخزن والتجهيز</option>
+                <option value="الحسابات والإدارة">الحسابات والإدارة</option>
+            </select>
+            <input type="number" id="empSalaryInput" required placeholder="الراتب الأساسي" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <input type="text" id="empAccountInput" placeholder="رقم الهاتف / حساب المستخدم" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <select id="empStatusInput" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                <option value="نشط">نشط</option>
+                <option value="موقوف">موقوف</option>
+            </select>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('employeeModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">حفظ الموظف</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Treasury Modals -->
+    <div id="newTransactionModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="submitTreasuryTransaction(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-3 text-xs shadow-2xl">
+            <h3 class="font-black text-base">معاملة مالية جديدة (سند قبض / صرف)</h3>
+            <select id="txVaultSelect" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+            <select id="txTypeSelect" onchange="toggleTxPartySelect()" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                <option value="cust_in">سند قبض من عميل (+)</option>
+                <option value="supp_out">سند صرف لمورد (-)</option>
+                <option value="other_in">إيداع / إيراد آخر (+)</option>
+                <option value="other_out">مصروف نقدي (-)</option>
+            </select>
+            <div id="txPartyWrapper">
+                <select id="txPartySelect" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+            </div>
+            <input type="number" id="txAmountInput" min="1" step="0.01" required placeholder="المبلغ" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <input type="text" id="txNotesInput" required placeholder="البيان / ملاحظات" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('newTransactionModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">تنفيذ</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="addVaultModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="submitNewVault(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 space-y-3 text-xs shadow-2xl">
+            <h3 class="font-black text-base">إضافة خزينة / حساب بنكي</h3>
+            <input type="text" id="vaultNameInput" required placeholder="اسم الخزينة أو البنك" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <select id="vaultTypeInput" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+                <option value="خزينة">خزينة</option>
+                <option value="حساب بنكي">حساب بنكي</option>
+                <option value="محفظة إلكترونية">محفظة إلكترونية</option>
+            </select>
+            <input type="number" id="vaultInitBalInput" value="0" step="0.01" placeholder="الرصيد الافتتاحي" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('addVaultModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">حفظ</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="transferMoneyModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <form onsubmit="submitMoneyTransfer(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 space-y-3 text-xs shadow-2xl">
+            <h3 class="font-black text-base">تحويل أموال بين الخزائن</h3>
+            <select id="tfFromSelect" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+            <select id="tfToSelect" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold"></select>
+            <input type="number" id="tfAmountInput" min="1" step="0.01" required placeholder="المبلغ المحول" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-800 font-bold">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('transferMoneyModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">إلغاء</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-az-navy text-white font-extrabold">تحويل</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Print Preview Modal (A4 Official AZ PHARM Invoice matching reference) -->
+    <div id="printPreviewModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden overflow-auto p-4">
+        <div class="inv-stage">
+            <div class="inv-toolbar print:hidden">
+                <button type="button" class="inv-btn-close" onclick="closeModal('printPreviewModal')">إغلاق</button>
+                <button type="button" class="inv-btn-print" onclick="window.print()"><i class="fa-solid fa-print ml-1.5"></i> طباعة الفاتورة</button>
+            </div>
+
+            <div id="invoicePrintSheet">
+                <div class="inv-body">
+                    <!-- Header: logo (left) | title + meta (right) -->
+                    <div class="inv-header">
+                        <div class="inv-brand">
+                            <img id="invLogoImg" class="inv-logo" alt="AZ PHARM" src="data:image/png;base64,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QZF9+XUfA3MlCuUyyzUyEXEfZv5YiKp152t758/RERrgETJmw/jClXqQGuW9rSdNeWYJSmAcoRXvhwnIitKudLY4w3ssUDT7jarlgj6jMRLUyFF633VVRY9lqU9m+Rb3rhfIp/mSK3p7y7d88+4a/T/Xc654r8t/3x23/0L/d22zG33bY/fE/t78H3+j9u5X2g1W9/167X+H1m1G3fX945v+03l+2X8o/2w3Hff+eH/d+O7+287f/e79/n17/317/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/337/3
